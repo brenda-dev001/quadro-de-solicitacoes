@@ -172,7 +172,7 @@ h1 { margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 720; line-heig
 .art-task span { color: #478e81; background: #e0f3ec; border-radius: 50%; width: 14px; height: 14px; display: grid; place-items: center; }
 .art-progress { height: 5px; background: #e3eaf4; border-radius: 4px; margin-top: 20px; }
 .art-progress i { display: block; width: 70%; background: #739bd5; height: 100%; border-radius: 4px; }
-.stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px; margin: 24px 0; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 20px; margin: 24px 0; }
 .stat-card { display: flex; align-items: center; gap: 15px; background: white; padding: 23px; border: 1px solid var(--line); border-radius: 12px; }
 .stat-card:hover { border-color: #a9c1e2; }
 .stat-card > svg { margin-left: auto; color: #bdc7d6; width: 16px; height: 16px; }
@@ -234,5 +234,14 @@ h1 { margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 720; line-heig
 .auth-error, .auth-field .auth-error { color: #b42318; }
 .account-actions { display: flex; align-items: center; gap: 18px; }
 .account-actions form { margin: 0; }
+
+.status-pendente { color: #7950b5; background: #f1ebfc; }
+.status-recusada { color: #b42318; background: #feeceb; }
+.pending-notice { padding: 18px 22px; margin-bottom: 22px; border: 1px solid #d9c8f4; border-radius: 10px; background: #f6f0ff; color: #63428c; }
+.attendance-form { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 20px; }
+.attendance-form h3 { font-size: 14px; margin: 0 0 14px; }
+.attendance-form textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; resize: vertical; }
+
+.red { background: #feeceb; color: #b42318; }
 
 .stats-grid-tecnico { grid-template-columns: repeat(2, minmax(0, 1fr)); }

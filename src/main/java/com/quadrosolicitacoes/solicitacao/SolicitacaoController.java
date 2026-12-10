@@ -198,10 +198,59 @@ public class SolicitacaoController {
         return detalhes(htmxRequest);
     }
 
+    @PostMapping("/{id}/recusar")
+    public String recusar(@PathVariable Long id,
+            @Valid com.quadrosolicitacoes.solicitacao.dto.SolicitacaoJustificativaRequest form,
+            BindingResult resultado, Model model, RedirectAttributes redirect,
+            HttpServletRequest request, HtmxRequest htmxRequest) {
+        if (!resultado.hasErrors()) {
+            try {
+                solicitacaoService.recusar(id, form.justificativa());
+                return redirecionar(id, "Solicitação recusada", redirect, htmxRequest);
+            } catch (RegraNegocioException ex) {
+                resultado.reject("regraNegocio", ex.getMessage());
+            }
+        }
+        prepararDetalhes(id, model, paginaComentarios(), request);
+        return detalhes(htmxRequest);
+    }
+
+    @PostMapping("/{id}/pendente")
+    public String deixarPendente(@PathVariable Long id,
+            @Valid com.quadrosolicitacoes.solicitacao.dto.SolicitacaoJustificativaRequest form,
+            BindingResult resultado, Model model, RedirectAttributes redirect,
+            HttpServletRequest request, HtmxRequest htmxRequest) {
+        if (!resultado.hasErrors()) {
+            try {
+                solicitacaoService.deixarPendente(id, form.justificativa());
+                return redirecionar(id, "Solicitação pendente de informação", redirect, htmxRequest);
+            } catch (RegraNegocioException ex) {
+                resultado.reject("regraNegocio", ex.getMessage());
+            }
+        }
+        prepararDetalhes(id, model, paginaComentarios(), request);
+        return detalhes(htmxRequest);
+    }
+
+    @PostMapping("/{id}/retomar")
+    public String retomar(@PathVariable Long id, Model model, RedirectAttributes redirect,
+            HttpServletRequest request, HtmxRequest htmxRequest) {
+        try {
+            solicitacaoService.retomar(id);
+            return redirecionar(id, "Atendimento retomado", redirect, htmxRequest);
+        } catch (RegraNegocioException ex) {
+            model.addAttribute("erroAtendimento", ex.getMessage());
+            prepararDetalhes(id, model, paginaComentarios(), request);
+            return detalhes(htmxRequest);
+        }
+    }
+
     private void prepararDetalhes(Long id, Model model, Pageable pageable, HttpServletRequest request) {
         if (pageable.getSort().stream().anyMatch(ordem -> !java.util.Set.of("id", "dataCriacao").contains(ordem.getProperty()))) {
             pageable = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("dataCriacao", "id"));
         }
+        if (!model.containsAttribute("solicitacaoJustificativaRequest")) model.addAttribute(
+                "solicitacaoJustificativaRequest", new com.quadrosolicitacoes.solicitacao.dto.SolicitacaoJustificativaRequest(null));
         SolicitacaoResponse solicitacao = solicitacaoService.buscarPorId(id);
         model.addAttribute("solicitacao", solicitacao);
         model.addAttribute("pagina", new PageWrapper<>(comentarioService.pesquisar(id, pageable), request, "/solicitacoes/" + id));

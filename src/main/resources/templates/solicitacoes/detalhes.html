@@ -33,6 +33,11 @@
                 <div th:replace="~{solicitacoes/fragments/erros :: erros}">
                 </div>
             </div>
+            <div th:object="${solicitacaoJustificativaRequest}">
+                <div th:replace="~{solicitacoes/fragments/erros :: erros}"></div>
+            </div>
+            <p th:if="${erroAtendimento}" th:text="${erroAtendimento}" class="alert-error" role="alert"></p>
+            <p th:if="${solicitacao.status.name() == 'PENDENTE'}" class="pending-notice">Aguardando informação.</p>
             <div class="detail-layout">
                 <div class="detail-primary">
                     <section class="panel">
@@ -149,6 +154,17 @@
                             <button type="submit" hx-confirm="Você vai cancelar esta solicitação!" class="btn btn-danger">
                                 Cancelar solicitação
                             </button>
+                        </form>
+                        <form th:if="${usuarioLogado != null and usuarioLogado.id == solicitacao.tecnicoId and solicitacao.status.name() == 'EM_ANDAMENTO'}" th:hx-post="@{/solicitacoes/{id}/pendente(id=${solicitacao.id})}" th:object="${solicitacaoJustificativaRequest}" class="attendance-form">
+                            <input type="hidden" name="justificativa" th:value="*{justificativa}">
+                            <button type="button" class="btn btn-secondary" data-motivo="pendente">Solicitar informação</button>
+                        </form>
+                        <form th:if="${usuarioLogado != null and usuarioLogado.id == solicitacao.tecnicoId and solicitacao.status.name() == 'PENDENTE'}" th:hx-post="@{/solicitacoes/{id}/retomar(id=${solicitacao.id})}" class="attendance-form">
+                            <button type="submit" class="btn btn-primary">Retomar atendimento</button>
+                        </form>
+                        <form th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'TECNICO' and !solicitacao.status.encerrada and (solicitacao.status.name() == 'ABERTA' or usuarioLogado.id == solicitacao.tecnicoId)}" th:hx-post="@{/solicitacoes/{id}/recusar(id=${solicitacao.id})}" th:object="${solicitacaoJustificativaRequest}" class="attendance-form">
+                            <input type="hidden" name="justificativa" th:value="*{justificativa}">
+                            <button type="button" class="btn btn-danger" data-motivo="recusar">Recusar solicitação</button>
                         </form>
                         <div th:if="${solicitacao.status.encerrada}" class="closed-message">
                             Atendimento encerrado.

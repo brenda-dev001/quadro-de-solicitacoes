@@ -22,6 +22,7 @@ public class LayoutController {
         model.addAttribute("abertas", contar(StatusSolicitacao.ABERTA));
         model.addAttribute("andamento", contar(StatusSolicitacao.EM_ANDAMENTO));
         model.addAttribute("concluidas", contar(StatusSolicitacao.CONCLUIDA));
+        model.addAttribute("recusadas", contar(StatusSolicitacao.RECUSADA));
         return htmxRequest.isHtmxRequest() ? "index :: conteudo" : "index";
     }
 

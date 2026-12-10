@@ -29,6 +29,8 @@ O administrador acessa **Cadastrar usuário** e escolhe o papel. O e-mail é o l
 
 Solicitante, técnico e autor são determinados pela sessão. Alterar esses identificadores na requisição não permite agir em nome de outra pessoa. Pedidos encerrados não recebem comentários.
 
+O técnico pode recusar um pedido aberto ou um atendimento sob sua responsabilidade, informando uma justificativa. A recusa encerra o pedido. Durante um atendimento, o técnico responsável pode solicitar informações e deixá-lo pendente. Solicitante e técnico continuam conversando pelos comentários; a resposta não altera a situação automaticamente. Após o esclarecimento, o técnico responsável retoma o atendimento.
+
 ## Testes
 
 ```bash

@@ -121,6 +121,22 @@
                     <svg th:replace="~{components/icones :: icone('seta')}">
                     </svg>
                 </a>
+                <a th:if="${usuarioLogado == null or usuarioLogado.papel.name() != 'TECNICO'}" th:href="@{/solicitacoes?status=RECUSADA}" th:hx-get="@{/solicitacoes?status=RECUSADA}" hx-push-url="true" class="stat-card">
+                    <span class="stat-icon red">
+                        <svg th:replace="~{components/icones :: icone('fechar')}">
+                        </svg>
+                    </span>
+                    <div>
+                        <span class="stat-number" th:text="${recusadas}">
+                            0
+                        </span>
+                        <span class="stat-label">
+                            Recusadas
+                        </span>
+                    </div>
+                    <svg th:replace="~{components/icones :: icone('seta')}">
+                    </svg>
+                </a>
             </div>
             <section class="panel" th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}">
                 <div class="panel-heading">

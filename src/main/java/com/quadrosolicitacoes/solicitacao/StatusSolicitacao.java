@@ -3,6 +3,8 @@ package com.quadrosolicitacoes.solicitacao;
 public enum StatusSolicitacao {
     ABERTA("Aberta"),
     EM_ANDAMENTO("Em andamento"),
+    PENDENTE("Pendente"),
+    RECUSADA("Recusada"),
     CONCLUIDA("Concluída"),
     CANCELADA("Cancelada");
 
@@ -13,7 +15,7 @@ public enum StatusSolicitacao {
     }
 
     public boolean isEncerrada() {
-        return this == CONCLUIDA || this == CANCELADA;
+        return this == CONCLUIDA || this == CANCELADA || this == RECUSADA;
     }
 
     public String getDescricao() {

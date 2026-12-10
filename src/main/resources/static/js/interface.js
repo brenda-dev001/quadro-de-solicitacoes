@@ -127,3 +127,36 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof htmx !== 'undefined') htmx.onLoad(container => prepararInterface(container));
 });
 window.addEventListener('popstate', () => requestAnimationFrame(atualizarNavegacao));
+
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-motivo]');
+    if (!button || button.disabled) return;
+    const form = button.closest('form');
+    const field = form.querySelector('[name="justificativa"]');
+    const recusar = button.dataset.motivo === 'recusar';
+    button.disabled = true;
+    try {
+        const result = await Swal.fire({
+            title: recusar ? 'Recusar solicitação' : 'Solicitar informação',
+            input: 'textarea',
+            inputLabel: recusar ? 'Qual é o motivo da recusa?' : 'Qual informação você precisa?',
+            inputPlaceholder: recusar ? 'Informe o motivo' : 'Escreva sua pergunta para o funcionário',
+            inputValue: field.value,
+            inputAttributes: { maxlength: '5000', 'aria-required': 'true' },
+            showCancelButton: true,
+            confirmButtonText: recusar ? 'Recusar' : 'Deixar pendente',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: recusar ? '#b42318' : '#2665d8',
+            inputValidator: value => {
+                if (!value || !value.trim()) return 'Preencha o campo para continuar.';
+                if (value.length > 5000) return 'Use até 5000 caracteres.';
+            }
+        });
+        if (result.isConfirmed && form.isConnected) {
+            field.value = result.value.trim();
+            form.requestSubmit();
+        }
+    } finally {
+        button.disabled = false;
+    }
+});

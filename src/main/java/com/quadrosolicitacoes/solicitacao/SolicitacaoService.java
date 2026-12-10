@@ -26,16 +26,19 @@ import com.quadrosolicitacoes.usuario.dto.UsuarioResponse;
 public class SolicitacaoService {
     private final SolicitacaoRepository solicitacaoRepository;
     private final CategoriaRepository categoriaRepository;
+    private final com.quadrosolicitacoes.comentario.ComentarioRepository comentarioRepository;
     private final UsuarioRepository usuarioRepository;
     private final com.quadrosolicitacoes.core.security.UsuarioLogado usuarioLogado;
 
     public SolicitacaoService(SolicitacaoRepository solicitacaoRepository,
             CategoriaRepository categoriaRepository, UsuarioRepository usuarioRepository,
-            com.quadrosolicitacoes.core.security.UsuarioLogado usuarioLogado) {
+            com.quadrosolicitacoes.core.security.UsuarioLogado usuarioLogado,
+            com.quadrosolicitacoes.comentario.ComentarioRepository comentarioRepository) {
         this.solicitacaoRepository = solicitacaoRepository;
         this.categoriaRepository = categoriaRepository;
         this.usuarioRepository = usuarioRepository;
         this.usuarioLogado = usuarioLogado;
+        this.comentarioRepository = comentarioRepository;
     }
 
     @Transactional
@@ -112,6 +115,63 @@ public class SolicitacaoService {
         }
         solicitacao.setStatus(StatusSolicitacao.CANCELADA);
         solicitacaoRepository.save(solicitacao);
+    }
+
+    @Transactional
+    public void recusar(Long id, String justificativa) {
+        Solicitacao solicitacao = buscar(id);
+        Usuario tecnico = tecnicoLogado();
+        if (solicitacao.getStatus().isEncerrada()) {
+            throw new RegraNegocioException("Solicitações encerradas não podem ser recusadas");
+        }
+        if (solicitacao.getStatus() != StatusSolicitacao.ABERTA) verificarResponsavel(solicitacao, tecnico);
+        registrarJustificativa(solicitacao, tecnico, "Solicitação recusada: ", justificativa);
+        solicitacao.setTecnicoResponsavel(tecnico);
+        solicitacao.setStatus(StatusSolicitacao.RECUSADA);
+    }
+
+    @Transactional
+    public void deixarPendente(Long id, String justificativa) {
+        Solicitacao solicitacao = buscar(id);
+        Usuario tecnico = tecnicoLogado();
+        verificarResponsavel(solicitacao, tecnico);
+        if (solicitacao.getStatus() != StatusSolicitacao.EM_ANDAMENTO) {
+            throw new RegraNegocioException("Somente atendimentos em andamento podem ficar pendentes");
+        }
+        registrarJustificativa(solicitacao, tecnico, "Aguardando informação: ", justificativa);
+        solicitacao.setStatus(StatusSolicitacao.PENDENTE);
+    }
+
+    @Transactional
+    public void retomar(Long id) {
+        Solicitacao solicitacao = buscar(id);
+        verificarResponsavel(solicitacao, tecnicoLogado());
+        if (solicitacao.getStatus() != StatusSolicitacao.PENDENTE) {
+            throw new RegraNegocioException("Somente solicitações pendentes podem ser retomadas");
+        }
+        solicitacao.setStatus(StatusSolicitacao.EM_ANDAMENTO);
+    }
+
+    private Usuario tecnicoLogado() {
+        Usuario tecnico = usuarioLogado.atual();
+        if (tecnico.getPapel() != Papel.TECNICO) {
+            throw new org.springframework.security.access.AccessDeniedException("Ação restrita aos técnicos");
+        }
+        return tecnico;
+    }
+
+    private void verificarResponsavel(Solicitacao solicitacao, Usuario tecnico) {
+        if (solicitacao.getTecnicoResponsavel() == null
+                || !Objects.equals(solicitacao.getTecnicoResponsavel().getId(), tecnico.getId())) {
+            throw new RegraNegocioException("Somente o técnico responsável pode alterar este atendimento");
+        }
+    }
+
+    private void registrarJustificativa(Solicitacao solicitacao, Usuario tecnico, String prefixo, String justificativa) {
+        if (justificativa == null || justificativa.isBlank() || justificativa.length() > 5000) {
+            throw new RegraNegocioException("Informe uma justificativa de até 5000 caracteres");
+        }
+        comentarioRepository.save(new com.quadrosolicitacoes.comentario.Comentario(prefixo + justificativa.strip(), tecnico, solicitacao));
     }
 
     private Solicitacao buscar(Long id) {

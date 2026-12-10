@@ -25,7 +25,8 @@ public class SecurityConfig {
                 .requestMatchers("/login", "/css/**", "/js/**", "/favicon.ico", "/error").permitAll()
                 .requestMatchers("/usuarios/**", "/categorias/**").hasRole("ADMIN")
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/solicitacoes").hasRole("FUNCIONARIO")
-                .requestMatchers("/solicitacoes/*/assumir", "/solicitacoes/*/concluir").hasRole("TECNICO")
+                .requestMatchers("/solicitacoes/*/assumir", "/solicitacoes/*/concluir",
+                        "/solicitacoes/*/recusar", "/solicitacoes/*/pendente", "/solicitacoes/*/retomar").hasRole("TECNICO")
                 .requestMatchers("/solicitacoes/*/cancelar").hasRole("FUNCIONARIO")
                 .requestMatchers("/solicitacoes/nova").hasRole("FUNCIONARIO")
                 .anyRequest().authenticated())
