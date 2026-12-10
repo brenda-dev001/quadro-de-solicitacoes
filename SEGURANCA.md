@@ -38,3 +38,5 @@ O técnico pode recusar um pedido aberto ou um atendimento sob sua responsabilid
 ```
 
 Os testes usam o perfil `test`, sem abrir um servidor HTTPS, e a conexão PostgreSQL local. Os dados dos casos de teste são revertidos ao final de cada teste. Os testes de segurança ativam os filtros reais, incluindo autenticação, autorização e CSRF.
+
+O indicador ao lado de Solicitações conta pendências não vistas por cada participante. Abrir os detalhes marca a pendência como vista apenas para aquela pessoa. Uma nova mensagem durante a pendência notifica o outro participante. Solicitações pendentes permanecem destacadas na lista mesmo após a leitura.

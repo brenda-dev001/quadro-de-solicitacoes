@@ -244,4 +244,11 @@ h1 { margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 720; line-heig
 
 .red { background: #feeceb; color: #b42318; }
 
+.nav-counter { margin-left: auto; min-width: 23px; padding: 2px 7px; border-radius: 12px; background: #f1ebfc; color: #7950b5; text-align: center; font-size: 11px; font-weight: 700; }
+
 .stats-grid-tecnico { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.data-table tr.request-pending { background: #f7f2ff; }
+.data-table tr.request-pending:hover { background: #efe5ff; }
+.data-table tr.request-pending td:first-child { box-shadow: inset 3px 0 #9164ca; }
+.pending-label { display: block; margin-top: 4px; color: #7950b5; font-size: 11px; font-weight: 600; }

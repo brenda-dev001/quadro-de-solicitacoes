@@ -128,6 +128,13 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 window.addEventListener('popstate', () => requestAnimationFrame(atualizarNavegacao));
 
+document.body.addEventListener('htmx:after:request', (event) => {
+    const method = event.detail?.ctx?.request?.method;
+    if (method && method.toUpperCase() !== 'GET') {
+        document.body.dispatchEvent(new Event('atualizarPendentes'));
+    }
+});
+
 document.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-motivo]');
     if (!button || button.disabled) return;

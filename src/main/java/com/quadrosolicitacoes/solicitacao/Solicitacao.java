@@ -40,6 +40,12 @@ public class Solicitacao {
     @Enumerated (EnumType.STRING)
     private StatusSolicitacao status;
 
+    @Column(nullable = false)
+    private boolean pendenciaVistaSolicitante;
+
+    @Column(nullable = false)
+    private boolean pendenciaVistaTecnico;
+
     @Setter(AccessLevel.NONE)
     @Column(nullable = false, updatable = false)
     private LocalDateTime dataCriacao;

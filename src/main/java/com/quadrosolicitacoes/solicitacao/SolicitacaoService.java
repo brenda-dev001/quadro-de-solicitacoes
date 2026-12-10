@@ -140,6 +140,8 @@ public class SolicitacaoService {
         }
         registrarJustificativa(solicitacao, tecnico, "Aguardando informação: ", justificativa);
         solicitacao.setStatus(StatusSolicitacao.PENDENTE);
+        solicitacao.setPendenciaVistaSolicitante(false);
+        solicitacao.setPendenciaVistaTecnico(true);
     }
 
     @Transactional
@@ -150,6 +152,34 @@ public class SolicitacaoService {
             throw new RegraNegocioException("Somente solicitações pendentes podem ser retomadas");
         }
         solicitacao.setStatus(StatusSolicitacao.EM_ANDAMENTO);
+    }
+
+    public long contarPendenciasNaoLidas() {
+        Usuario usuario = usuarioLogado.atualOuNull();
+        if (usuario == null) return 0;
+        if (usuario.getPapel() == Papel.FUNCIONARIO) {
+            return solicitacaoRepository.countByStatusAndSolicitanteIdAndPendenciaVistaSolicitanteFalse(
+                    StatusSolicitacao.PENDENTE, usuario.getId());
+        }
+        if (usuario.getPapel() == Papel.TECNICO) {
+            return solicitacaoRepository.countByStatusAndTecnicoResponsavelIdAndPendenciaVistaTecnicoFalse(
+                    StatusSolicitacao.PENDENTE, usuario.getId());
+        }
+        return 0;
+    }
+
+    @Transactional
+    public void marcarPendenciaComoVista(Long id) {
+        Solicitacao solicitacao = buscar(id);
+        if (solicitacao.getStatus() != StatusSolicitacao.PENDENTE) return;
+        Long usuarioId = usuarioLogado.atual().getId();
+        if (Objects.equals(solicitacao.getSolicitante().getId(), usuarioId)) {
+            solicitacao.setPendenciaVistaSolicitante(true);
+        }
+        if (solicitacao.getTecnicoResponsavel() != null
+                && Objects.equals(solicitacao.getTecnicoResponsavel().getId(), usuarioId)) {
+            solicitacao.setPendenciaVistaTecnico(true);
+        }
     }
 
     private Usuario tecnicoLogado() {

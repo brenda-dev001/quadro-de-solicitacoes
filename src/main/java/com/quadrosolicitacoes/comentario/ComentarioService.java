@@ -50,6 +50,10 @@ public class ComentarioService {
             throw new RegraNegocioException("Somente o solicitante e o técnico responsável podem comentar");
         }
         comentarioRepository.save(new Comentario(form.conteudo().strip(), autor, solicitacao));
+        if (solicitacao.getStatus() == StatusSolicitacao.PENDENTE) {
+            solicitacao.setPendenciaVistaSolicitante(solicitante);
+            solicitacao.setPendenciaVistaTecnico(tecnico);
+        }
     }
 
     public Page<ComentarioResponse> pesquisar(Long solicitacaoId, Pageable pageable) {

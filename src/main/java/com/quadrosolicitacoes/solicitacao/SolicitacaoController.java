@@ -125,8 +125,11 @@ public class SolicitacaoController {
     @GetMapping("/{id}")
     public String detalhar(@PathVariable Long id, Model model,
             @PageableDefault(size = 7) @SortDefault(sort = {"dataCriacao", "id"}) Pageable pageable,
-            HttpServletRequest request, HtmxRequest htmxRequest) {
+            HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response, HtmxRequest htmxRequest) {
         prepararDetalhes(id, model, pageable, request);
+        solicitacaoService.marcarPendenciaComoVista(id);
+        model.addAttribute("totalPendentes", solicitacaoService.contarPendenciasNaoLidas());
+        response.setHeader("HX-Trigger", "atualizarPendentes");
         return detalhes(htmxRequest);
     }
 
