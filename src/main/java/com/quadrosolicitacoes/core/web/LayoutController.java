@@ -10,17 +10,27 @@ import io.github.wimdeblauwe.htmx.spring.boot.mvc.HtmxRequest;
 @Controller
 public class LayoutController {
     private final SolicitacaoRepository solicitacaoRepository;
+    private final com.quadrosolicitacoes.core.security.UsuarioLogado usuarioLogado;
 
-    public LayoutController(SolicitacaoRepository solicitacaoRepository) {
+    public LayoutController(SolicitacaoRepository solicitacaoRepository, com.quadrosolicitacoes.core.security.UsuarioLogado usuarioLogado) {
         this.solicitacaoRepository = solicitacaoRepository;
+        this.usuarioLogado = usuarioLogado;
     }
 
     @GetMapping({"/", "/index.html"})
     public String index(HtmxRequest htmxRequest, Model model) {
-        model.addAttribute("abertas", solicitacaoRepository.countByStatus(StatusSolicitacao.ABERTA));
-        model.addAttribute("andamento", solicitacaoRepository.countByStatus(StatusSolicitacao.EM_ANDAMENTO));
-        model.addAttribute("concluidas", solicitacaoRepository.countByStatus(StatusSolicitacao.CONCLUIDA));
+        model.addAttribute("abertas", contar(StatusSolicitacao.ABERTA));
+        model.addAttribute("andamento", contar(StatusSolicitacao.EM_ANDAMENTO));
+        model.addAttribute("concluidas", contar(StatusSolicitacao.CONCLUIDA));
         return htmxRequest.isHtmxRequest() ? "index :: conteudo" : "index";
+    }
+
+    private long contar(StatusSolicitacao status) {
+        var usuario = usuarioLogado.atual();
+        if (usuario.getPapel() == com.quadrosolicitacoes.usuario.Papel.FUNCIONARIO) {
+            return solicitacaoRepository.countByStatusAndSolicitanteId(status, usuario.getId());
+        }
+        return solicitacaoRepository.countByStatus(status);
     }
 
     @GetMapping("/layout/menu-atualizado")

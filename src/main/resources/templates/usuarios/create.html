@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org" layout:decorate="~{layout/layoutpadrao}">
+<head><meta charset="UTF-8"><title>Novo usuário</title></head>
+<body>
+<main id="main" class="page" layout:fragment="conteudo" th:fragment="formulario" tabindex="-1">
+    <header class="page-heading"><div><p class="eyebrow">ADMINISTRAÇÃO</p><h1>Novo usuário</h1><p class="page-description">Cadastre o acesso e defina as permissões de cada pessoa.</p></div></header>
+    <div class="form-layout">
+        <section class="panel">
+            <div class="panel-heading"><div><h2>Dados de acesso</h2><p>Todos os campos são obrigatórios.</p></div></div>
+            <form method="post" th:action="@{/usuarios}" th:object="${usuarioCreateRequest}" class="form-body">
+                <p th:if="${usuarioCadastrado}" role="status">Usuário cadastrado com sucesso!</p>
+                <div class="auth-field"><label for="nome">Nome</label><input th:field="*{nome}" required maxlength="255" autocomplete="name"><p class="auth-error" th:errors="*{nome}"></p></div>
+                <div class="auth-field"><label for="email">E-mail</label><input type="email" th:field="*{email}" required maxlength="255" autocomplete="email"><p class="auth-error" th:errors="*{email}"></p></div>
+                <div class="auth-field"><label for="senha">Senha</label><input type="password" id="senha" name="senha" required minlength="8" maxlength="32" autocomplete="new-password" aria-describedby="senha-ajuda"><p id="senha-ajuda">De 8 a 32 caracteres, com maiúscula, minúscula, número e símbolo.</p><p class="auth-error" th:errors="*{senha}"></p></div>
+                <div class="auth-field"><label for="papel">Papel</label><select th:field="*{papel}" required><option value="">Selecione uma opção</option><option th:each="papel : ${papeis}" th:value="${papel}" th:text="${papel}"></option></select><p class="auth-error" th:errors="*{papel}"></p></div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">Cadastrar usuário</button></div>
+            </form>
+        </section>
+        <aside class="help-card"><h3>Permissões por papel</h3><p><strong>Administrador:</strong> cadastra usuários e gerencia categorias.</p><p><strong>Funcionário:</strong> abre e acompanha suas solicitações.</p><p><strong>Técnico:</strong> assume atendimentos e conclui as solicitações sob sua responsabilidade.</p></aside>
+    </div>
+</main>
+</body>
+</html>

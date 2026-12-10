@@ -24,7 +24,7 @@ import com.quadrosolicitacoes.usuario.Papel;
 import com.quadrosolicitacoes.usuario.Usuario;
 import com.quadrosolicitacoes.usuario.UsuarioRepository;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.profiles.active=test")
 @Transactional
 class SolicitacaoWebTests {
     @Autowired private WebApplicationContext context;
@@ -51,6 +51,21 @@ class SolicitacaoWebTests {
         tecnico = usuario("Técnico teste", "tecnico-teste@example.com", Papel.TECNICO);
         outroTecnico = usuario("Outro técnico", "outro-tecnico-teste@example.com", Papel.TECNICO);
         outroFuncionario = usuario("Outro funcionário", "outro-funcionario-teste@example.com", Papel.FUNCIONARIO);
+        Usuario admin = usuario("Admin teste", "admin-teste@example.com", Papel.ADMIN);
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                        admin.getEmail(), "", java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_ADMIN"))));
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void limparAutenticacao() {
+        org.springframework.security.core.context.SecurityContextHolder.clearContext();
+    }
+
+    private void autenticar(Usuario usuario) {
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                        usuario.getEmail(), "", java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_" + usuario.getPapel().name()))));
     }
 
     private Usuario usuario(String nome, String email, Papel papel) {
@@ -68,7 +83,7 @@ class SolicitacaoWebTests {
         mvc.perform(get("/solicitacoes/nova")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Quadro de Solicitações")))
                 .andExpect(content().string(containsString("name=\"categoriaId\"")))
-                .andExpect(content().string(containsString("name=\"solicitanteId\"")));
+                .andExpect(content().string(containsString("Solicitante:")));
         mvc.perform(get("/solicitacoes/nova").header("HX-Request", "true"))
                 .andExpect(status().isOk()).andExpect(content().string(not(containsString("<head>"))));
         mvc.perform(get("/solicitacoes")).andExpect(status().isOk());
@@ -131,6 +146,7 @@ class SolicitacaoWebTests {
     void atendeComentaEConcluiMantendoHistorico() throws Exception {
         Solicitacao solicitacao = abrir("Teste atendimento");
         Long id = solicitacao.getId();
+        autenticar(tecnico);
         mvc.perform(get("/solicitacoes/{id}", id)).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Iniciar atendimento")));
         mvc.perform(post("/solicitacoes/{id}/assumir", id).param("tecnicoId", tecnico.getId().toString()))
@@ -342,6 +358,7 @@ class SolicitacaoWebTests {
         Long id = abrir("Teste identificadores inválidos").getId();
         mvc.perform(post("/solicitacoes/{id}/assumir", id).param("tecnicoId", "abc"))
                 .andExpect(status().isOk()).andExpect(model().attributeHasFieldErrors("solicitacaoAtendimentoRequest", "tecnicoId"));
+        autenticar(funcionario);
         var comentario = mvc.perform(post("/solicitacoes/{id}/comentarios", id).param("autorId", "abc").param("conteudo", "Comentário preservado"))
                 .andExpect(status().isOk()).andExpect(model().attributeHasFieldErrors("comentarioCreateRequest", "autorId"))
                 .andReturn();

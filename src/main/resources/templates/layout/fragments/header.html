@@ -5,9 +5,13 @@
         </span>
         Central de atendimento
     </div>
-    <a th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-primary btn-small">
+    <div class="account-actions">
+    <span th:if="${usuarioLogado != null}" th:text="${usuarioLogado.nome}"></span>
+    <form method="post" th:action="@{/logout}"><button class="btn btn-secondary btn-small" type="submit">Sair</button></form>
+    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}" th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-primary btn-small">
         <svg th:replace="~{components/icones :: icone('mais')}">
         </svg>
         Nova solicitação
     </a>
+    </div>
 </header>

@@ -40,13 +40,16 @@ public class SolicitacaoController {
     private final CategoriaService categoriaService;
     private final UsuarioService usuarioService;
     private final ComentarioService comentarioService;
+    private final com.quadrosolicitacoes.core.security.UsuarioLogado usuarioLogado;
 
     public SolicitacaoController(SolicitacaoService solicitacaoService, CategoriaService categoriaService,
-            UsuarioService usuarioService, ComentarioService comentarioService) {
+            UsuarioService usuarioService, ComentarioService comentarioService,
+            com.quadrosolicitacoes.core.security.UsuarioLogado usuarioLogado) {
         this.solicitacaoService = solicitacaoService;
         this.categoriaService = categoriaService;
         this.usuarioService = usuarioService;
         this.comentarioService = comentarioService;
+        this.usuarioLogado = usuarioLogado;
     }
 
     @GetMapping("/nova")
@@ -99,7 +102,10 @@ public class SolicitacaoController {
 
     @GetMapping("/pesquisarfuncionario")
     public String pesquisarFuncionario(@RequestParam(defaultValue = "") String termoBusca, Model model) {
-        model.addAttribute("usuarios", usuarioService.buscarPeloNome(termoBusca, Papel.FUNCIONARIO));
+        var usuario = usuarioLogado.atual();
+        model.addAttribute("usuarios", usuario.getPapel() == Papel.FUNCIONARIO
+                ? java.util.List.of(new com.quadrosolicitacoes.usuario.dto.UsuarioResponse(usuario.getId(), usuario.getNome()))
+                : usuarioService.buscarPeloNome(termoBusca, Papel.FUNCIONARIO));
         return "usuarios/list_li :: lista";
     }
 

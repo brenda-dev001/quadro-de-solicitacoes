@@ -221,3 +221,18 @@ h1 { margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 720; line-heig
 .page .select-search-panel input { height: 36px; padding-right: 58px; }
 .select-search-close { position: absolute; z-index: 2; right: 0; top: 0; width: 28px; height: 36px; color: #718198; font-size: 17px; }
 .select-search-panel .pe-3 { right: 22px; }
+
+.login-page { min-width: 1100px; min-height: 100vh; display: grid; grid-template-columns: 1fr 490px; gap: 90px; align-items: center; padding: 90px; }
+.login-intro { max-width: 610px; }
+.login-intro h1 { font-size: 46px; line-height: 1.2; letter-spacing: -1.8px; margin: 24px 0; }
+.login-intro p { color: var(--muted); font-size: 17px; max-width: 470px; }
+.login-panel .panel-heading { padding: 32px; }
+.auth-field { margin-bottom: 23px; }
+.auth-field label { display: block; font-weight: 600; margin-bottom: 8px; }
+.auth-field input, .auth-field select { display: block; width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 11px 13px; background: white; }
+.auth-field p { margin: 7px 0 0; font-size: 12px; color: var(--muted); }
+.auth-error, .auth-field .auth-error { color: #b42318; }
+.account-actions { display: flex; align-items: center; gap: 18px; }
+.account-actions form { margin: 0; }
+
+.stats-grid-tecnico { grid-template-columns: repeat(2, minmax(0, 1fr)); }

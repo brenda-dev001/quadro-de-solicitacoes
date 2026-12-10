@@ -21,20 +21,23 @@ public class ComentarioService {
     private final ComentarioRepository comentarioRepository;
     private final SolicitacaoRepository solicitacaoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final com.quadrosolicitacoes.solicitacao.SolicitacaoService solicitacaoService;
 
     public ComentarioService(ComentarioRepository comentarioRepository,
-            SolicitacaoRepository solicitacaoRepository, UsuarioRepository usuarioRepository) {
+            SolicitacaoRepository solicitacaoRepository, UsuarioRepository usuarioRepository,
+            com.quadrosolicitacoes.solicitacao.SolicitacaoService solicitacaoService) {
         this.comentarioRepository = comentarioRepository;
         this.solicitacaoRepository = solicitacaoRepository;
         this.usuarioRepository = usuarioRepository;
+        this.solicitacaoService = solicitacaoService;
     }
 
     @Transactional
     public void salvar(Long solicitacaoId, ComentarioCreateRequest form) {
+        solicitacaoService.buscarPorId(solicitacaoId);
         Solicitacao solicitacao = solicitacaoRepository.findById(solicitacaoId)
                 .orElseThrow(() -> new EntidadeNaoEncontradaException("Solicitação não encontrada"));
-        if (solicitacao.getStatus() == StatusSolicitacao.CONCLUIDA
-                || solicitacao.getStatus() == StatusSolicitacao.CANCELADA) {
+        if (solicitacao.getStatus().isEncerrada()) {
             throw new RegraNegocioException("Solicitações encerradas não recebem novos comentários");
         }
         Usuario autor = usuarioRepository.findById(form.autorId())
@@ -50,6 +53,7 @@ public class ComentarioService {
     }
 
     public Page<ComentarioResponse> pesquisar(Long solicitacaoId, Pageable pageable) {
+        solicitacaoService.buscarPorId(solicitacaoId);
         return comentarioRepository.findBySolicitacaoId(solicitacaoId, pageable)
                 .map(comentario -> new ComentarioResponse(comentario.getId(), comentario.getConteudo(),
                         comentario.getDataCriacao(), comentario.getAutor().getId(), comentario.getAutor().getNome()));

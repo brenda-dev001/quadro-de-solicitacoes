@@ -12,6 +12,10 @@ public enum StatusSolicitacao {
         this.descricao = descricao;
     }
 
+    public boolean isEncerrada() {
+        return this == CONCLUIDA || this == CANCELADA;
+    }
+
     public String getDescricao() {
         return descricao;
     }

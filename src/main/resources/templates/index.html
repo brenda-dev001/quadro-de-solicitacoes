@@ -16,7 +16,7 @@
                     <h1>
                         Visão geral
                     </h1>
-                    <p class="page-description">
+                    <p class="page-description" th:if="${usuarioLogado == null or usuarioLogado.papel.name() != 'TECNICO'}">
                         Tudo o que você precisa para acompanhar os atendimentos.
                     </p>
                 </div>
@@ -34,7 +34,7 @@
                     <p>
                         Registre o que precisa, acompanhe cada etapa e mantenha a conversa com a equipe.
                     </p>
-                    <a th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-white">
+                    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}" th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-white">
                         Abrir uma solicitação
                         <svg th:replace="~{components/icones :: icone('seta')}">
                         </svg>
@@ -71,7 +71,7 @@
                     </div>
                 </div>
             </section>
-            <div class="stats-grid">
+            <div class="stats-grid" th:classappend="${usuarioLogado != null and usuarioLogado.papel.name() == 'TECNICO' ? 'stats-grid-tecnico' : ''}">
                 <a th:href="@{/solicitacoes?status=ABERTA}" th:hx-get="@{/solicitacoes?status=ABERTA}" hx-push-url="true" class="stat-card">
                     <span class="stat-icon blue">
                         <svg th:replace="~{components/icones :: icone('quadro')}">
@@ -104,7 +104,8 @@
                     <svg th:replace="~{components/icones :: icone('seta')}">
                     </svg>
                 </a>
-                <a th:href="@{/solicitacoes?status=CONCLUIDA}" th:hx-get="@{/solicitacoes?status=CONCLUIDA}" hx-push-url="true" class="stat-card">
+
+                <a th:if="${usuarioLogado == null or usuarioLogado.papel.name() != 'TECNICO'}" th:href="@{/solicitacoes?status=CONCLUIDA}" th:hx-get="@{/solicitacoes?status=CONCLUIDA}" hx-push-url="true" class="stat-card">
                     <span class="stat-icon green">
                         <svg th:replace="~{components/icones :: icone('check')}">
                         </svg>
@@ -121,7 +122,7 @@
                     </svg>
                 </a>
             </div>
-            <section class="panel">
+            <section class="panel" th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}">
                 <div class="panel-heading">
                     <div>
                         <h2>
@@ -150,7 +151,7 @@
                             </svg>
                         </span>
                     </a>
-                    <a th:href="@{/categorias}" th:hx-get="@{/categorias}" hx-push-url="true" class="quick-card">
+                    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'ADMIN'}" th:href="@{/categorias}" th:hx-get="@{/categorias}" hx-push-url="true" class="quick-card">
                         <span class="stat-icon violet">
                             <svg th:replace="~{components/icones :: icone('pasta')}">
                             </svg>

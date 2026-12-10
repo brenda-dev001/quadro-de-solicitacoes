@@ -3,6 +3,6 @@
     </div>
     <div th:replace="~{components/forms :: inputBuscavel( textoLabel='Categoria', nomeAtributo='categoriaId', nomeAtributoTexto='nomeCategoria', placeholderBusca='Digite para filtrar as opções', urlBusca='/solicitacoes/pesquisarcategoria', valorAtributo=*{#object?.categoriaId}, valorAtributoTexto=*{#object?.nomeCategoria}, isValidado=true, obrigatorio=true)}">
     </div>
-    <div th:replace="~{components/forms :: inputBuscavel( textoLabel='Funcionário', nomeAtributo='solicitanteId', nomeAtributoTexto='nomeSolicitante', placeholderBusca='Digite para filtrar as opções', urlBusca='/solicitacoes/pesquisarfuncionario', valorAtributo=*{#object?.solicitanteId}, valorAtributoTexto=*{#object?.nomeSolicitante}, isValidado=true, obrigatorio=true)}">
-    </div>
+    <p th:if="${usuarioLogado != null}">Solicitante: <strong th:text="${usuarioLogado.nome}"></strong></p>
+
 </th:block>

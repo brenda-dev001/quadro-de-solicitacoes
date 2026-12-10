@@ -16,9 +16,6 @@
                     <h1>
                         Detalhes da solicitação
                     </h1>
-                    <p class="page-description">
-                        Informações do pedido, atendimento e histórico da conversa.
-                    </p>
                 </div>
                 <a th:href="@{/solicitacoes}" th:hx-get="@{/solicitacoes}" hx-push-url="true" class="btn btn-secondary">
                     Voltar para solicitações
@@ -91,14 +88,11 @@
                                 <h2>
                                     Comentários
                                 </h2>
-                                <p>
-                                    O histórico da conversa entre solicitante e equipe.
-                                </p>
                             </div>
                         </div>
                         <div class="panel-content">
                             <div th:if="${pagina.vazia}" class="comment-empty">
-                                Nenhum comentário cadastrado. As atualizações aparecerão aqui.
+                                Nenhum comentário.
                             </div>
                             <article th:each="comentario : ${pagina.conteudo}" class="comment">
                                 <div class="comment-avatar" th:text="${#strings.substring(comentario.nomeAutor, 0, 1)}">
@@ -116,17 +110,15 @@
                             </article>
                             <div th:if="${not pagina.vazia}" th:insert="~{components/paginacao :: paginacao(${pagina})}">
                             </div>
-                            <form th:if="${solicitacao.status == T(com.quadrosolicitacoes.solicitacao.StatusSolicitacao).ABERTA or solicitacao.status == T(com.quadrosolicitacoes.solicitacao.StatusSolicitacao).EM_ANDAMENTO}" th:hx-post="@{/solicitacoes/{id}/comentarios(id=${solicitacao.id})}" th:object="${comentarioCreateRequest}" class="comment-form" data-validate="comentario">
-                                <div th:replace="~{components/forms :: inputBuscavel( textoLabel='Autor', nomeAtributo='autorId', nomeAtributoTexto='nomeAutor', placeholderBusca='Digite para filtrar as opções', urlBusca=@{/solicitacoes/{id}/pesquisarautor(id=${solicitacao.id})}, valorAtributo=*{#object?.autorId}, valorAtributoTexto=*{#object?.nomeAutor}, isValidado=true, obrigatorio=true)}">
-                                </div>
-                                <div th:replace="~{components/forms :: inputTextArea(textoLabel='Comentário', nomeAtributo='conteudo', isValidado=true, obrigatorio=true, tamanhoMaximo=5000, placeholder='Escreva uma atualização sobre o atendimento', nroLinhas=4)}">
+                            <form th:if="${usuarioLogado != null and (usuarioLogado.id == solicitacao.solicitanteId or usuarioLogado.id == solicitacao.tecnicoId) and !solicitacao.status.encerrada}" th:hx-post="@{/solicitacoes/{id}/comentarios(id=${solicitacao.id})}" th:object="${comentarioCreateRequest}" class="comment-form" >
+                                <div th:replace="~{components/forms :: inputTextArea(textoLabel='Comentário', nomeAtributo='conteudo', isValidado=true, obrigatorio=true, tamanhoMaximo=5000, placeholder='Escreva sua mensagem', nroLinhas=4)}">
                                 </div>
                                 <button type="submit" class="btn btn-primary">
                                     Comentar
                                 </button>
                             </form>
-                            <p class="closed-message" th:if="${solicitacao.status == T(com.quadrosolicitacoes.solicitacao.StatusSolicitacao).CONCLUIDA or solicitacao.status == T(com.quadrosolicitacoes.solicitacao.StatusSolicitacao).CANCELADA}">
-                                Esta solicitação foi encerrada. O histórico continua disponível para consulta.
+                            <p class="closed-message" th:if="${solicitacao.status.encerrada}">
+                                Solicitação encerrada.
                             </p>
                         </div>
                     </section>
@@ -137,35 +129,28 @@
                             <h2>
                                 Atendimento
                             </h2>
-                            <p>
-                                Acompanhe a próxima etapa.
-                            </p>
                         </div>
                     </div>
                     <div class="panel-content">
-                        <form data-validate="atendimento" th:if="${solicitacao.status == T(com.quadrosolicitacoes.solicitacao.StatusSolicitacao).ABERTA}" th:hx-post="@{/solicitacoes/{id}/assumir(id=${solicitacao.id})}" th:object="${solicitacaoAtendimentoRequest}">
-                            <div th:replace="~{components/forms :: inputBuscavel( textoLabel='Técnico', nomeAtributo='tecnicoId', nomeAtributoTexto='nomeTecnico', placeholderBusca='Digite para filtrar as opções', urlBusca='/solicitacoes/pesquisartecnico', valorAtributo=*{#object?.tecnicoId}, valorAtributoTexto=*{#object?.nomeTecnico}, isValidado=true, obrigatorio=true)}">
-                            </div>
+                        <form  th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'TECNICO' and solicitacao.status == T(com.quadrosolicitacoes.solicitacao.StatusSolicitacao).ABERTA}" th:hx-post="@{/solicitacoes/{id}/assumir(id=${solicitacao.id})}" th:object="${solicitacaoAtendimentoRequest}">
                             <button type="submit" class="btn btn-primary">
                                 Iniciar atendimento
                             </button>
                         </form>
-                        <form data-validate="atendimento" th:if="${solicitacao.status == T(com.quadrosolicitacoes.solicitacao.StatusSolicitacao).EM_ANDAMENTO}" th:hx-post="@{/solicitacoes/{id}/concluir(id=${solicitacao.id})}" th:object="${solicitacaoAtendimentoRequest}">
-                            <div th:replace="~{components/forms :: inputBuscavel( textoLabel='Técnico responsável', nomeAtributo='tecnicoId', nomeAtributoTexto='nomeTecnico', placeholderBusca='Digite para filtrar as opções', urlBusca='/solicitacoes/pesquisartecnico', valorAtributo=*{#object?.tecnicoId}, valorAtributoTexto=*{#object?.nomeTecnico}, isValidado=true, obrigatorio=true)}">
-                            </div>
+                        <form  th:if="${usuarioLogado != null and usuarioLogado.id == solicitacao.tecnicoId and solicitacao.status == T(com.quadrosolicitacoes.solicitacao.StatusSolicitacao).EM_ANDAMENTO}" th:hx-post="@{/solicitacoes/{id}/concluir(id=${solicitacao.id})}" th:object="${solicitacaoAtendimentoRequest}">
                             <button type="submit" hx-confirm="Você vai concluir esta solicitação!" class="btn btn-primary">
                                 Concluir
                             </button>
                         </form>
-                        <form data-validate="atendimento" th:if="${solicitacao.status == T(com.quadrosolicitacoes.solicitacao.StatusSolicitacao).ABERTA}" th:hx-post="@{/solicitacoes/{id}/cancelar(id=${solicitacao.id})}" th:object="${solicitacaoCancelamentoRequest}">
-                            <input type="hidden" th:field="*{solicitanteId}" />
+                        <form  th:if="${usuarioLogado != null and usuarioLogado.id == solicitacao.solicitanteId and solicitacao.status == T(com.quadrosolicitacoes.solicitacao.StatusSolicitacao).ABERTA}" th:hx-post="@{/solicitacoes/{id}/cancelar(id=${solicitacao.id})}" th:object="${solicitacaoCancelamentoRequest}">
+
                             <p th:errors="*{solicitanteId}" class="text-sm text-red-600 mt-2">
                             </p>
                             <button type="submit" hx-confirm="Você vai cancelar esta solicitação!" class="btn btn-danger">
                                 Cancelar solicitação
                             </button>
                         </form>
-                        <div th:if="${solicitacao.status == T(com.quadrosolicitacoes.solicitacao.StatusSolicitacao).CONCLUIDA or solicitacao.status == T(com.quadrosolicitacoes.solicitacao.StatusSolicitacao).CANCELADA}" class="closed-message">
+                        <div th:if="${solicitacao.status.encerrada}" class="closed-message">
                             Atendimento encerrado.
                         </div>
                     </div>

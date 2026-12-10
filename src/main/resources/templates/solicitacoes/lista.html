@@ -20,7 +20,7 @@
                         Acompanhe cada pedido, do registro à conclusão.
                     </p>
                 </div>
-                <a th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-primary">
+                <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}" th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-primary">
                     <svg th:replace="~{components/icones :: icone('mais')}">
                     </svg>
                     Nova solicitação
@@ -88,7 +88,7 @@
                     </span>
                     <h3 th:text="${pesquisaRealizada ? 'Nenhuma solicitação encontrada' : 'Nenhuma solicitação cadastrada'}"></h3>
                     <p th:text="${pesquisaRealizada ? 'Tente ajustar os filtros para encontrar o que procura.' : 'Cadastre uma solicitação para começar. Os registros aparecerão aqui.'}"></p>
-                    <a th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-secondary">
+                    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}" th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-secondary">
                         Cadastrar solicitação
                     </a>
                 </div>

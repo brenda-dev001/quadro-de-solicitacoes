@@ -27,12 +27,15 @@ public class SolicitacaoService {
     private final SolicitacaoRepository solicitacaoRepository;
     private final CategoriaRepository categoriaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final com.quadrosolicitacoes.core.security.UsuarioLogado usuarioLogado;
 
     public SolicitacaoService(SolicitacaoRepository solicitacaoRepository,
-            CategoriaRepository categoriaRepository, UsuarioRepository usuarioRepository) {
+            CategoriaRepository categoriaRepository, UsuarioRepository usuarioRepository,
+            com.quadrosolicitacoes.core.security.UsuarioLogado usuarioLogado) {
         this.solicitacaoRepository = solicitacaoRepository;
         this.categoriaRepository = categoriaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.usuarioLogado = usuarioLogado;
     }
 
     @Transactional
@@ -48,7 +51,12 @@ public class SolicitacaoService {
     }
 
     public Page<SolicitacaoResponse> pesquisar(SolicitacaoSearchRequest filtro, Pageable pageable) {
-        return solicitacaoRepository.findAll(SolicitacaoSpecs.comFiltros(filtro), pageable).map(this::toResponse);
+        var spec = SolicitacaoSpecs.comFiltros(filtro);
+        var usuario = usuarioLogado.atual();
+        if (usuario.getPapel() == Papel.FUNCIONARIO) {
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("solicitante").get("id"), usuario.getId()));
+        }
+        return solicitacaoRepository.findAll(spec, pageable).map(this::toResponse);
     }
 
     public SolicitacaoResponse buscarPorId(Long id) {
@@ -107,8 +115,13 @@ public class SolicitacaoService {
     }
 
     private Solicitacao buscar(Long id) {
-        return solicitacaoRepository.findById(id)
+        Solicitacao solicitacao = solicitacaoRepository.findById(id)
                 .orElseThrow(() -> new EntidadeNaoEncontradaException("Solicitação não encontrada"));
+        var usuario = usuarioLogado.atual();
+        if (usuario.getPapel() == Papel.FUNCIONARIO && !Objects.equals(solicitacao.getSolicitante().getId(), usuario.getId())) {
+            throw new org.springframework.security.access.AccessDeniedException("Acesso restrito ao solicitante");
+        }
+        return solicitacao;
     }
 
     private SolicitacaoResponse toResponse(Solicitacao solicitacao) {

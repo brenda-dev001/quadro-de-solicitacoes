@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Entrar — Quadro de Solicitações</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="app login-page">
+    <section class="login-intro">
+        <span class="welcome-label">CENTRAL DE ATENDIMENTO</span>
+        <h1>Um bom atendimento<br>começa com organização.</h1>
+        <p>Acompanhe solicitações, converse com a equipe e mantenha cada atendimento em dia.</p>
+    </section>
+    <main class="panel login-panel">
+        <div class="panel-heading"><div><p class="eyebrow">QUADRO DE SOLICITAÇÕES</p><h2>Entre na sua conta</h2><p>Use o e-mail e a senha cadastrados pelo administrador.</p></div></div>
+        <form method="post" th:action="@{/login}" class="form-body">
+            <p th:if="${param.erro}" class="auth-error" role="alert">E-mail ou senha inválidos.</p>
+            <p th:if="${param.logout}" role="status">Você saiu da sua conta com segurança.</p>
+            <div class="auth-field"><label for="username">E-mail</label><input id="username" name="username" type="email" autocomplete="username" required autofocus maxlength="255"></div>
+            <div class="auth-field"><label for="password">Senha</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+            <button type="submit" class="btn btn-primary">Entrar</button>
+        </form>
+    </main>
+</body>
+</html>

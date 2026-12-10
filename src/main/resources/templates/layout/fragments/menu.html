@@ -16,7 +16,7 @@
             Solicitações
         </span>
     </a>
-    <a th:href="@{/categorias}" th:hx-get="@{/categorias}" hx-push-url="true" data-nav="/categorias" class="nav-link">
+    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'ADMIN'}" th:href="@{/categorias}" th:hx-get="@{/categorias}" hx-push-url="true" data-nav="/categorias" class="nav-link">
         <svg th:replace="~{components/icones :: icone('pasta')}">
         </svg>
         <span>
@@ -26,18 +26,19 @@
     <p class="nav-label nav-label-spaced">
         ACESSO RÁPIDO
     </p>
-    <a th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="nav-link nav-link-small">
+    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}" th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="nav-link nav-link-small">
         <svg th:replace="~{components/icones :: icone('mais')}">
         </svg>
         <span>
             Abrir solicitação
         </span>
     </a>
-    <a th:href="@{/categorias/nova}" th:hx-get="@{/categorias/nova}" hx-push-url="true" class="nav-link nav-link-small">
+    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'ADMIN'}" th:href="@{/categorias/nova}" th:hx-get="@{/categorias/nova}" hx-push-url="true" class="nav-link nav-link-small">
         <svg th:replace="~{components/icones :: icone('mais')}">
         </svg>
         <span>
             Cadastrar categoria
         </span>
     </a>
+    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'ADMIN'}" th:href="@{/usuarios/novo}" th:hx-get="@{/usuarios/novo}" hx-push-url="true" class="nav-link">Cadastrar usuário</a>
 </nav>
