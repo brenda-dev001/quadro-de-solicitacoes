@@ -91,6 +91,8 @@ class SegurancaWebTests {
         mvc.perform(get("/usuarios/novo").with(como(admin))).andExpect(status().isOk());
         mvc.perform(get("/usuarios/novo").with(como(funcionario))).andExpect(status().isForbidden());
         mvc.perform(get("/categorias").with(como(tecnico))).andExpect(status().isForbidden());
+        mvc.perform(get("/categorias/" + categoria.getId()).with(como(funcionario))).andExpect(status().isForbidden());
+        mvc.perform(get("/categorias/" + categoria.getId()).with(como(tecnico))).andExpect(status().isForbidden());
         mvc.perform(post("/usuarios").with(como(tecnico)).with(csrf())
                 .param("nome", "Tentativa")).andExpect(status().isForbidden());
     }
@@ -384,16 +386,277 @@ class SegurancaWebTests {
     }
 
     @Test
-    void inicioPreservaHeroEDoisContadoresParaTecnicoESemAtalhosParaAdmin() throws Exception {
+    void apenasAdministradorConsultaUsuarios() throws Exception {
+        mvc.perform(get("/usuarios")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/usuarios").with(como(funcionario))).andExpect(status().isForbidden());
+        mvc.perform(get("/usuarios").with(como(tecnico))).andExpect(status().isForbidden());
+        mvc.perform(get("/usuarios").with(como(admin))).andExpect(status().isOk());
+    }
+
+    @Test
+    void listagemMostraDadosPublicosSemEnviarSenhasAoModelo() throws Exception {
+        var resultado = mvc.perform(get("/usuarios").with(como(admin)).param("size", "50"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(funcionario.getEmail())))
+                .andExpect(content().string(containsString(tecnico.getEmail())))
+                .andExpect(content().string(containsString("Perfil de acesso")))
+                .andExpect(content().string(not(containsString("{argon2}"))))
+                .andExpect(content().string(not(containsString("Floresta!72"))))
+                .andReturn();
+        var pagina = (com.quadrosolicitacoes.core.web.pagination.PageWrapper<?>) resultado.getModelAndView().getModel().get("pagina");
+        assertThat(pagina.getConteudo()).allMatch(item -> item instanceof com.quadrosolicitacoes.usuario.dto.UsuarioListagemResponse);
+        mvc.perform(get("/usuarios").with(como(admin)).header("HX-Request", "true"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(funcionario.getEmail())))
+                .andExpect(content().string(not(containsString("<head>"))));
+    }
+
+    @Test
+    void listagemFiltraPorNomeEPerfilEPreservaFiltrosNaPaginacao() throws Exception {
+        for (int i = 0; i < 9; i++) {
+            criar("ListagemPessoa" + String.format("%02d", i), "lista-pessoa" + i + "@example.com", Papel.FUNCIONARIO);
+        }
+        criar("ListagemTecnico", "lista-tecnico@example.com", Papel.TECNICO);
+        mvc.perform(get("/usuarios").with(como(admin)).queryParam("nome", "listagem").queryParam("papel", "FUNCIONARIO"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("ListagemPessoa00")))
+                .andExpect(content().string(containsString("ListagemPessoa06")))
+                .andExpect(content().string(not(containsString("ListagemPessoa07"))))
+                .andExpect(content().string(not(containsString("lista-tecnico@example.com"))))
+                .andExpect(content().string(containsString("nome=listagem")))
+                .andExpect(content().string(containsString("papel=FUNCIONARIO")))
+                .andExpect(content().string(containsString("page=1")));
+        mvc.perform(get("/usuarios").with(como(admin)).queryParam("nome", "listagem")
+                .queryParam("papel", "FUNCIONARIO").queryParam("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("ListagemPessoa07")))
+                .andExpect(content().string(containsString("ListagemPessoa08")))
+                .andExpect(content().string(not(containsString("ListagemPessoa00"))));
+        mvc.perform(get("/usuarios").with(como(admin)).queryParam("nome", "PessoaInexistente"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Nenhum usuário encontrado")));
+    }
+
+    @Test
+    void listagemRejeitaPerfilEOrdenacaoInvalidos() throws Exception {
+        mvc.perform(get("/usuarios").with(como(admin)).param("papel", "SUPERUSUARIO"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/usuarios").with(como(admin)).param("sort", "senha,asc"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void edicaoDeUsuariosExclusivaDoAdminEProtegidaPorCsrf() throws Exception {
+        for (Usuario acesso : new Usuario[]{funcionario, tecnico}) {
+            mvc.perform(get("/usuarios/" + funcionario.getId() + "/editar").with(como(acesso)))
+                    .andExpect(status().isForbidden());
+            mvc.perform(put("/usuarios/" + funcionario.getId()).with(como(acesso)).with(csrf())
+                    .param("nome", "Nome indevido").param("email", "indevido@example.com"))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(put("/usuarios/" + funcionario.getId()).with(como(admin))
+                .param("nome", "Nome").param("email", "nome@example.com"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void formularioDeEdicaoExibeNomeEEmailSemSenha() throws Exception {
+        mvc.perform(get("/usuarios/" + funcionario.getId() + "/editar").with(como(admin)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("value=\"" + funcionario.getEmail() + "\"")))
+                .andExpect(content().string(not(containsString("name=\"senha\""))))
+                .andExpect(content().string(not(containsString("{argon2}"))));
+        mvc.perform(get("/usuarios/" + funcionario.getId() + "/editar").with(como(admin)).header("HX-Request", "true"))
+                .andExpect(status().isOk()).andExpect(content().string(not(containsString("<head>"))));
+    }
+
+    @Test
+    void edicaoAlteraNomeEEmailPreservandoSenhaPerfilESolicitacoes() throws Exception {
+        var pedido = abrir(funcionario);
+        String senhaAnterior = funcionario.getSenha();
+        mvc.perform(put("/usuarios/" + funcionario.getId()).with(como(admin)).with(csrf())
+                .param("nome", "  Nome atualizado  ").param("email", "NOVO-EMAIL@example.com")
+                .param("senha", "SenhaForjada!82").param("papel", "ADMIN"))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/usuarios"));
+        var atualizado = usuarios.findById(funcionario.getId()).orElseThrow();
+        assertThat(atualizado.getNome()).isEqualTo("Nome atualizado");
+        assertThat(atualizado.getEmail()).isEqualTo("novo-email@example.com");
+        assertThat(atualizado.getSenha()).isEqualTo(senhaAnterior);
+        assertThat(atualizado.getPapel()).isEqualTo(Papel.FUNCIONARIO);
+        assertThat(solicitacoes.findById(pedido.getId()).orElseThrow().getSolicitante().getId()).isEqualTo(atualizado.getId());
+    }
+
+    @Test
+    void edicaoValidaDadosEEmailDuplicadoMasPermiteManterProprioEmail() throws Exception {
+        mvc.perform(put("/usuarios/" + funcionario.getId()).with(como(admin)).with(csrf())
+                .param("nome", "  ").param("email", "invalido"))
+                .andExpect(model().attributeHasFieldErrors("usuarioUpdateRequest", "nome", "email"));
+        mvc.perform(put("/usuarios/" + funcionario.getId()).with(como(admin)).with(csrf())
+                .param("nome", "Nome atualizado").param("email", outro.getEmail().toUpperCase(java.util.Locale.ROOT)))
+                .andExpect(model().attributeHasFieldErrors("usuarioUpdateRequest", "email"));
+        mvc.perform(put("/usuarios/" + funcionario.getId()).with(como(admin)).with(csrf())
+                .param("nome", "Funcionário atualizado").param("email", funcionario.getEmail()).header("HX-Request", "true"))
+                .andExpect(status().isOk()).andExpect(header().exists("HX-Location"));
+    }
+
+    @Test
+    void edicaoDeUsuarioInexistenteRetornaNaoEncontrado() throws Exception {
+        mvc.perform(get("/usuarios/" + Long.MAX_VALUE + "/editar").with(como(admin)))
+                .andExpect(status().isNotFound());
+        mvc.perform(put("/usuarios/" + Long.MAX_VALUE).with(como(admin)).with(csrf())
+                .param("nome", "Pessoa").param("email", "pessoa@example.com"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void alterarProprioEmailEncerraSessaoEPermiteLoginComNovoEmail() throws Exception {
+        String antigo = admin.getEmail();
+        var sessao = new org.springframework.mock.web.MockHttpSession();
+        mvc.perform(put("/usuarios/" + admin.getId()).with(como(admin)).with(csrf()).session(sessao)
+                .param("nome", admin.getNome()).param("email", "admin-atualizado@example.com").header("HX-Request", "true"))
+                .andExpect(status().isOk()).andExpect(header().string("HX-Redirect", "/login?emailAlterado"));
+        assertThat(sessao.isInvalid()).isTrue();
+        mvc.perform(post("/login").with(csrf()).param("username", antigo).param("password", "Floresta!72"))
+                .andExpect(redirectedUrl("/login?erro"));
+        mvc.perform(post("/login").with(csrf()).param("username", "admin-atualizado@example.com").param("password", "Floresta!72"))
+                .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
+    void sessaoComEmailAntigoSolicitaNovoLoginAposEdicao() throws Exception {
+        String antigo = funcionario.getEmail();
+        mvc.perform(put("/usuarios/" + funcionario.getId()).with(como(admin)).with(csrf())
+                .param("nome", funcionario.getNome()).param("email", "funcionario-atualizado@example.com"))
+                .andExpect(redirectedUrl("/usuarios"));
+        mvc.perform(get("/solicitacoes").with(user(antigo).roles("FUNCIONARIO")))
+                .andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/relatorios").with(user(antigo).roles("FUNCIONARIO")).header("HX-Request", "true"))
+                .andExpect(status().isUnauthorized()).andExpect(header().string("HX-Redirect", "/login"));
+    }
+
+    @Test
+    void detalhesDoUsuarioMostramAcoesSemExporSenha() throws Exception {
+        mvc.perform(get("/usuarios").with(como(admin)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-record-row")))
+                .andExpect(content().string(containsString("hx-target=\"#usuario-painel\"")));
+        mvc.perform(get("/usuarios/" + funcionario.getId()).with(como(admin)).header("HX-Request", "true"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(funcionario.getEmail())))
+                .andExpect(content().string(containsString("Alterar")))
+                .andExpect(content().string(containsString("Excluir")))
+                .andExpect(content().string(containsString("hx-confirm=")))
+                .andExpect(content().string(not(containsString("<head>"))))
+                .andExpect(content().string(not(containsString("{argon2}"))));
+        mvc.perform(get("/usuarios/" + funcionario.getId()).with(como(admin)))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("<head>")));
+    }
+
+    @Test
+    void apenasAdminAcessaDetalhesEExcluiUsuariosComCsrf() throws Exception {
+        mvc.perform(delete("/usuarios/" + outro.getId())).andExpect(status().isForbidden());
+        for (Usuario acesso : new Usuario[]{funcionario, tecnico}) {
+            mvc.perform(get("/usuarios/" + outro.getId()).with(como(acesso)))
+                    .andExpect(status().isForbidden());
+            mvc.perform(delete("/usuarios/" + outro.getId()).with(como(acesso)).with(csrf()))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(delete("/usuarios/" + outro.getId()).with(como(admin))).andExpect(status().isForbidden());
+        assertThat(usuarios.existsById(outro.getId())).isTrue();
+    }
+
+    @Test
+    void excluiUsuarioSemVinculosEImpedeNovoAcesso() throws Exception {
+        Long id = outro.getId();
+        String email = outro.getEmail();
+        mvc.perform(delete("/usuarios/" + id).with(como(admin)).with(csrf()).header("HX-Request", "true"))
+                .andExpect(status().isOk()).andExpect(header().exists("HX-Location"))
+                .andExpect(flash().attribute("usuarioExcluido", true));
+        assertThat(usuarios.existsById(id)).isFalse();
+        mvc.perform(post("/login").with(csrf()).param("username", email).param("password", "Floresta!72"))
+                .andExpect(redirectedUrl("/login?erro"));
+        mvc.perform(get("/solicitacoes").with(user(email).roles("FUNCIONARIO")))
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    void impedeExcluirPropriaContaMesmoForjandoUsuarioAtual() throws Exception {
+        mvc.perform(get("/usuarios/" + admin.getId()).with(como(admin)).header("HX-Request", "true"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Você não pode excluir a própria conta.")))
+                .andExpect(content().string(containsString("disabled=\"disabled\"")));
+        mvc.perform(delete("/usuarios/" + admin.getId()).with(como(admin)).with(csrf())
+                .param("usuarioAtualId", funcionario.getId().toString()))
+                .andExpect(redirectedUrl("/usuarios"))
+                .andExpect(flash().attribute("erroUsuario", "Você não pode excluir a própria conta."));
+        assertThat(usuarios.existsById(admin.getId())).isTrue();
+    }
+
+    @Test
+    void impedeExcluirSolicitanteTecnicoEAutorDeComentarioPreservandoHistorico() throws Exception {
+        var pedido = abrir(funcionario);
+        pedido.setTecnicoResponsavel(tecnico);
+        var comentario = comentarios.save(new com.quadrosolicitacoes.comentario.Comentario("Histórico preservado", outro, pedido));
+        for (Usuario usuario : new Usuario[]{funcionario, tecnico, outro}) {
+            mvc.perform(get("/usuarios/" + usuario.getId()).with(como(admin)).header("HX-Request", "true"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Este usuário possui solicitações ou comentários vinculados.")));
+            mvc.perform(delete("/usuarios/" + usuario.getId()).with(como(admin)).with(csrf()))
+                    .andExpect(redirectedUrl("/usuarios"))
+                    .andExpect(flash().attribute("erroUsuario", "Este usuário possui solicitações ou comentários vinculados."));
+            assertThat(usuarios.existsById(usuario.getId())).isTrue();
+        }
+        assertThat(solicitacoes.existsById(pedido.getId())).isTrue();
+        assertThat(comentarios.existsById(comentario.getId())).isTrue();
+    }
+
+    @Test
+    void detalhesEExclusaoDeUsuarioInexistenteRetornamNaoEncontrado() throws Exception {
+        mvc.perform(get("/usuarios/" + Long.MAX_VALUE).with(como(admin))).andExpect(status().isNotFound());
+        mvc.perform(delete("/usuarios/" + Long.MAX_VALUE).with(como(admin)).with(csrf())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void contaMostraSomenteDadosDaSessaoParaTodosOsPerfis() throws Exception {
+        for (Usuario acesso : new Usuario[]{admin, funcionario, tecnico}) {
+            var resultado = mvc.perform(get("/conta").with(como(acesso)).param("id", outro.getId().toString())
+                    .param("email", outro.getEmail()))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString(acesso.getEmail())))
+                    .andExpect(content().string(not(containsString(outro.getEmail()))))
+                    .andExpect(content().string(not(containsString("{argon2}"))))
+                    .andExpect(content().string(not(containsString("name=\"senha\""))))
+                    .andReturn();
+            var conta = (com.quadrosolicitacoes.usuario.dto.UsuarioListagemResponse) resultado.getModelAndView().getModel().get("conta");
+            assertThat(conta.id()).isEqualTo(acesso.getId());
+        }
+    }
+
+    @Test
+    void contaExigeLoginEMenuPreservaSaida() throws Exception {
+        mvc.perform(get("/conta")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/conta").header("HX-Request", "true"))
+                .andExpect(status().isUnauthorized()).andExpect(header().string("HX-Redirect", "/login"));
+        mvc.perform(get("/").with(como(funcionario)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("popovertarget=\"conta-menu\"")))
+                .andExpect(content().string(not(containsString("Detalhes da conta"))))
+                .andExpect(content().string(containsString("action=\"/logout\"")));
+        mvc.perform(get("/conta").with(como(funcionario)).header("HX-Request", "true"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(funcionario.getEmail())))
+                .andExpect(content().string(not(containsString("<head>"))));
+    }
+
+    @Test
+    void inicioPreservaDoisContadoresParaTecnicoEAtalhosDoFuncionario() throws Exception {
         var paginaTecnico = mvc.perform(get("/").with(como(tecnico))).andExpect(status().isOk())
                 .andExpect(content().string(containsString("class=\"welcome\"")))
-                .andExpect(content().string(not(containsString("Por onde você quer começar?"))))
+                .andExpect(content().string(not(containsString("Acesso rápido"))))
                 .andReturn().getResponse().getContentAsString();
         assertThat(paginaTecnico.split("class=\"stat-card\"", -1).length - 1).isEqualTo(2);
         mvc.perform(get("/").with(como(admin))).andExpect(status().isOk())
-                .andExpect(content().string(not(containsString("Por onde você quer começar?"))));
+                .andExpect(content().string(not(containsString("Acesso rápido"))));
         mvc.perform(get("/").with(como(funcionario))).andExpect(status().isOk())
-                .andExpect(content().string(containsString("Por onde você quer começar?")));
+                .andExpect(content().string(containsString("Acesso rápido")));
     }
 
 }

@@ -44,6 +44,29 @@ class CategoriaWebTests {
     }
 
     @Test
+    void detalhesDaCategoriaAbremPaginaOuPainelComAcoes() throws Exception {
+        Categoria categoria = new Categoria();
+        categoria.setNome("Categoria com detalhes");
+        categoria.setDescricao("Descrição completa da categoria");
+        repository.save(categoria);
+        mvc.perform(get("/categorias").param("nome", categoria.getNome()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("data-record-row")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("hx-target=\"#categoria-painel\"")));
+        mvc.perform(get("/categorias/{id}", categoria.getId()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("<head>")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(categoria.getDescricao())));
+        mvc.perform(get("/categorias/{id}", categoria.getId()).header("HX-Request", "true"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("<head>"))))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Alterar")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Excluir")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("hx-confirm=")));
+        mvc.perform(get("/categorias/{id}", Long.MAX_VALUE)).andExpect(status().isNotFound());
+    }
+
+    @Test
     void rejeitaDadosInvalidosSemSalvar() throws Exception {
         long antes = repository.count();
         mvc.perform(post("/categorias").param("nome", " ").param("descricao", ""))
@@ -74,6 +97,7 @@ class CategoriaWebTests {
         mvc.perform(delete("/categorias/{id}", id)).andExpect(status().is3xxRedirection());
         assertThat(repository.findById(id).orElseThrow().getStatus()).isEqualTo(Status.INATIVO);
         mvc.perform(get("/categorias/{id}/editar", id)).andExpect(status().isNotFound());
+        mvc.perform(get("/categorias/{id}", id)).andExpect(status().isNotFound());
     }
 
     @Test

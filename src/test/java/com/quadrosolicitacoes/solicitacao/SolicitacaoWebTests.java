@@ -367,12 +367,19 @@ class SolicitacaoWebTests {
     }
 
     @Test
-    void abrirPeloMenuNaoExibeAvisoDeBuscaSemResultados() throws Exception {
+    void abrirPeloMenuOuCardsNaoExibeAvisoDeBuscaSemResultados() throws Exception {
         mvc.perform(get("/solicitacoes").header("HX-Request", "true"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("notificacaoSA2"))
                 .andExpect(model().attribute("pesquisaRealizada", false))
                 .andExpect(header().doesNotExist("HX-Trigger"));
+        for (String situacao : new String[]{"ABERTA", "EM_ANDAMENTO", "CONCLUIDA", "RECUSADA"}) {
+            mvc.perform(get("/solicitacoes").header("HX-Request", "true").param("status", situacao)
+                    .param("id", Long.toString(Long.MAX_VALUE)))
+                    .andExpect(status().isOk())
+                    .andExpect(model().attributeDoesNotExist("notificacaoSA2"))
+                    .andExpect(header().doesNotExist("HX-Trigger"));
+        }
         mvc.perform(get("/solicitacoes").param("pesquisa", "true").param("id", Long.toString(Long.MAX_VALUE)))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("notificacaoSA2"))
