@@ -10,66 +10,23 @@
         <main id="main" class="page" tabindex="-1" layout:fragment="conteudo" th:fragment="conteudo">
             <header class="page-heading">
                 <div>
-                    <p class="eyebrow">
-                        QUADRO DE SOLICITAÇÕES
-                    </p>
                     <h1>
                         Visão geral
                     </h1>
-                    <p class="page-description" th:if="${usuarioLogado == null or usuarioLogado.papel.name() != 'TECNICO'}">
-                        Tudo o que você precisa para acompanhar os atendimentos.
-                    </p>
                 </div>
             </header>
             <section class="welcome">
                 <div>
-                    <span class="welcome-label">
-                        TUDO EM UM SÓ LUGAR
-                    </span>
-                    <h2>
-                        Um bom atendimento
-                        <br/>
-                        começa com organização.
-                    </h2>
-                    <p>
-                        Registre o que precisa, acompanhe cada etapa e mantenha a conversa com a equipe.
-                    </p>
-                    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}" th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-white">
-                        Abrir uma solicitação
-                        <svg th:replace="~{components/icones :: icone('seta')}">
-                        </svg>
-                    </a>
+                    <span class="welcome-label">PAINEL DE ATENDIMENTOS</span>
+                    <h2 th:text="${usuarioLogado != null ? 'Olá, ' + usuarioLogado.nome + '.' : 'Bem-vindo.'}">Bem-vindo.</h2>
                 </div>
-                <div class="welcome-art" aria-hidden="true">
-                    <div class="art-circle">
-                    </div>
-                    <div class="art-document">
-                        <div class="art-icon">
-                            <svg th:replace="~{components/icones :: icone('quadro')}">
-                            </svg>
-                        </div>
-                        <span class="art-line">
-                        </span>
-                        <span class="art-line short">
-                        </span>
-                        <div class="art-task">
-                            <span>
-                                ✓
-                            </span>
-                            Solicitação registrada
-                        </div>
-                        <div class="art-task">
-                            <span>
-                                ✓
-                            </span>
-                            Equipe em contato
-                        </div>
-                        <div class="art-progress">
-                            <i>
-                            </i>
-                        </div>
-                    </div>
-                </div>
+                <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}" th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-primary">
+                    <svg th:replace="~{components/icones :: icone('mais')}"></svg>
+                    Nova solicitação
+                </a>
+                <span th:if="${usuarioLogado != null and usuarioLogado.papel.name() != 'FUNCIONARIO'}" class="welcome-symbol" aria-hidden="true">
+                    <svg th:replace="~{components/icones :: icone('quadro')}"></svg>
+                </span>
             </section>
             <div class="stats-grid" th:classappend="${usuarioLogado != null and usuarioLogado.papel.name() == 'TECNICO' ? 'stats-grid-tecnico' : ''}">
                 <a th:href="@{/solicitacoes?status=ABERTA}" th:hx-get="@{/solicitacoes?status=ABERTA}" hx-push-url="true" class="stat-card">
@@ -82,7 +39,7 @@
                             0
                         </span>
                         <span class="stat-label">
-                            Aguardando atendimento
+                            Abertas
                         </span>
                     </div>
                     <svg th:replace="~{components/icones :: icone('seta')}">
@@ -142,11 +99,8 @@
                 <div class="panel-heading">
                     <div>
                         <h2>
-                            Por onde você quer começar?
+                            Acesso rápido
                         </h2>
-                        <p>
-                            Escolha uma opção para continuar.
-                        </p>
                     </div>
                 </div>
                 <div class="quick-grid">
@@ -158,31 +112,16 @@
                         <h3>
                             Acompanhar solicitações
                         </h3>
-                        <p>
-                            Consulte situações, responsáveis e comentários em um só lugar.
-                        </p>
                         <span class="text-link">
                             Ver solicitações
                             <svg th:replace="~{components/icones :: icone('seta')}">
                             </svg>
                         </span>
                     </a>
-                    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'ADMIN'}" th:href="@{/categorias}" th:hx-get="@{/categorias}" hx-push-url="true" class="quick-card">
-                        <span class="stat-icon violet">
-                            <svg th:replace="~{components/icones :: icone('pasta')}">
-                            </svg>
-                        </span>
-                        <h3>
-                            Organizar categorias
-                        </h3>
-                        <p>
-                            Mantenha os tipos de atendimento organizados para facilitar os registros.
-                        </p>
-                        <span class="text-link">
-                            Gerenciar categorias
-                            <svg th:replace="~{components/icones :: icone('seta')}">
-                            </svg>
-                        </span>
+                    <a th:href="@{/relatorios}" th:hx-get="@{/relatorios}" hx-push-url="true" class="quick-card">
+                        <span class="stat-icon blue"><svg th:replace="~{components/icones :: icone('pdf')}"></svg></span>
+                        <h3>Meu relatório</h3>
+                        <span class="text-link">Exportar solicitações <svg th:replace="~{components/icones :: icone('seta')}"></svg></span>
                     </a>
                 </div>
             </section>

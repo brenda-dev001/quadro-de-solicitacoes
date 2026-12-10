@@ -38,7 +38,7 @@ class AppVacinacao {
     static Toast = Swal.mixin({
         toast: true,
         position: "center-end",
-        iconColor: "white",
+        iconColor: "#6b8492",
         customClass: { popup: "colored-toast" },
         showConfirmButton: false,
         timer: 3000,
@@ -524,6 +524,7 @@ class AppVacinacao {
         e.preventDefault();
         const mensagem = e.detail?.ctx?.confirm || e.target.getAttribute('hx-confirm') || "Deseja confirmar esta ação?";
         Swal.fire({
+            target: e.target.closest('dialog[open]') || document.body,
             title: AppVacinacao.CONFIG.texto.tituloConfirm,
             text: mensagem,
             icon: "warning",

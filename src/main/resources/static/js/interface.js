@@ -1,7 +1,11 @@
 function atualizarNavegacao() {
-    document.querySelectorAll('[data-nav]').forEach(link => {
-        const caminho = link.dataset.nav;
-        const ativo = caminho === '/' ? location.pathname === '/' : location.pathname.startsWith(caminho);
+    const links = [...document.querySelectorAll('[data-nav]')];
+    const corresponde = link => link.dataset.nav === '/'
+        ? location.pathname === '/'
+        : location.pathname === link.dataset.nav || location.pathname.startsWith(link.dataset.nav + '/');
+    const atual = links.filter(corresponde).sort((a, b) => b.dataset.nav.length - a.dataset.nav.length)[0];
+    links.forEach(link => {
+        const ativo = link === atual;
         link.classList.toggle('active', ativo);
         if (ativo) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
@@ -9,6 +13,7 @@ function atualizarNavegacao() {
 }
 
 function prepararInterface(container = document) {
+    if (container.id === 'main') document.querySelector('[data-account-menu]:popover-open')?.hidePopover();
     atualizarNavegacao();
     container.querySelectorAll('input[required], textarea[required]').forEach(campo => {
         if (campo.dataset.validacaoPronta) return;
@@ -92,6 +97,9 @@ function prepararInterface(container = document) {
         });
         prepararOpcoes();
     });
+    const painelRegistro = container.matches?.('[data-record-details]') ? container : container.querySelector('[data-record-details]');
+    const dialogoRegistro = painelRegistro?.closest('[data-record-dialog]');
+    if (dialogoRegistro && !dialogoRegistro.open) dialogoRegistro.showModal();
     const erro = container.querySelector('.alert-error');
     if (erro) erro.focus({ preventScroll: false });
     requestAnimationFrame(atualizarNavegacao);
@@ -153,7 +161,7 @@ document.addEventListener('click', async (event) => {
             showCancelButton: true,
             confirmButtonText: recusar ? 'Recusar' : 'Deixar pendente',
             cancelButtonText: 'Cancelar',
-            confirmButtonColor: recusar ? '#b42318' : '#2665d8',
+            confirmButtonColor: recusar ? '#a45256' : '#506f88',
             inputValidator: value => {
                 if (!value || !value.trim()) return 'Preencha o campo para continuar.';
                 if (value.length > 5000) return 'Use até 5000 caracteres.';
@@ -165,5 +173,61 @@ document.addEventListener('click', async (event) => {
         }
     } finally {
         button.disabled = false;
+    }
+});
+
+
+document.addEventListener('click', event => {
+    const button = event.target.closest('[data-password-toggle]');
+    if (!button) return;
+    const input = document.getElementById(button.dataset.passwordToggle);
+    if (!input) return;
+    const mostrar = input.type === 'password';
+    input.type = mostrar ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(mostrar));
+    button.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+});
+
+document.addEventListener('click', event => {
+    const fechar = event.target.closest('[data-close-record]');
+    if (fechar) {
+        fechar.closest('dialog')?.close();
+        return;
+    }
+    const linha = event.target.closest('[data-record-row]');
+    if (linha && !event.target.closest('a, button, input, select, textarea') && !window.getSelection()?.toString()) {
+        const link = linha.querySelector('.record-row-link');
+        link?.focus();
+        link?.click();
+        return;
+    }
+    if (event.target.matches('[data-record-dialog]')) {
+        const limites = event.target.getBoundingClientRect();
+        if (event.clientX < limites.left || event.clientX > limites.right || event.clientY < limites.top || event.clientY > limites.bottom) {
+            event.target.close();
+        }
+    }
+});
+
+document.addEventListener('toggle', event => {
+    if (!event.target.matches('[data-account-menu]')) return;
+    document.querySelector('[data-account-trigger]')?.setAttribute('aria-expanded', String(event.newState === 'open'));
+}, true);
+
+document.addEventListener('keydown', event => {
+    const trigger = event.target.closest('[data-account-trigger]');
+    const menu = document.querySelector('[data-account-menu]');
+    if (!menu) return;
+    const opcoes = [...menu.querySelectorAll('[data-account-option]')];
+    if (trigger && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+        event.preventDefault();
+        menu.showPopover();
+        (event.key === 'ArrowDown' ? opcoes[0] : opcoes.at(-1))?.focus();
+    } else if (menu.contains(event.target) && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault();
+        const atual = opcoes.indexOf(document.activeElement);
+        const proxima = event.key === 'Home' ? 0 : event.key === 'End' ? opcoes.length - 1
+            : (atual + (event.key === 'ArrowDown' ? 1 : -1) + opcoes.length) % opcoes.length;
+        opcoes[proxima]?.focus();
     }
 });

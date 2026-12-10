@@ -10,15 +10,9 @@
         <main id="main" class="page" tabindex="-1" layout:fragment="conteudo" th:fragment="conteudo">
             <header class="page-heading">
                 <div>
-                    <p class="eyebrow">
-                        QUADRO DE SOLICITAÇÕES
-                    </p>
                     <h1>
                         Solicitações
                     </h1>
-                    <p class="page-description">
-                        Acompanhe cada pedido, do registro à conclusão.
-                    </p>
                 </div>
                 <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}" th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-primary">
                     <svg th:replace="~{components/icones :: icone('mais')}">
@@ -34,9 +28,6 @@
                             </svg>
                             Filtrar solicitações
                         </h2>
-                        <p>
-                            Use um ou mais campos para encontrar o que precisa.
-                        </p>
                     </div>
                 </div>
                 <form th:hx-get="@{/solicitacoes}" th:object="${solicitacaoSearchRequest}" class="filter-body" data-validate="pesquisa">
@@ -87,7 +78,7 @@
                         </svg>
                     </span>
                     <h3 th:text="${pesquisaRealizada ? 'Nenhuma solicitação encontrada' : 'Nenhuma solicitação cadastrada'}"></h3>
-                    <p th:text="${pesquisaRealizada ? 'Tente ajustar os filtros para encontrar o que procura.' : 'Cadastre uma solicitação para começar. Os registros aparecerão aqui.'}"></p>
+                    <p th:text="${pesquisaRealizada ? 'Ajuste os filtros para tentar novamente.' : 'Os novos pedidos aparecerão aqui.'}"></p>
                     <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}" th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-secondary">
                         Cadastrar solicitação
                     </a>

@@ -4,22 +4,43 @@
     <meta charset="UTF-8">
     <title>Entrar — Quadro de Solicitações</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer th:src="@{/js/interface.js}"></script>
 </head>
 <body class="app login-page">
-    <section class="login-intro">
-        <span class="welcome-label">CENTRAL DE ATENDIMENTO</span>
-        <h1>Um bom atendimento<br>começa com organização.</h1>
-        <p>Acompanhe solicitações, converse com a equipe e mantenha cada atendimento em dia.</p>
+    <section class="login-intro" aria-label="Quadro de Solicitações">
+        <div class="brand login-brand">
+            <span class="brand-mark"><svg th:replace="~{components/icones :: icone('quadro')}"></svg></span>
+            <span>Quadro<span class="brand-subtitle">DE SOLICITAÇÕES</span></span>
+        </div>
+        <div class="login-message">
+            <span class="welcome-label">CENTRAL DE ATENDIMENTO</span>
+            <h1>Cada pedido.<br>Um passo à frente.</h1>
+            <p>Seu atendimento, do início à solução.</p>
+        </div>
     </section>
-    <main class="panel login-panel">
-        <div class="panel-heading"><div><p class="eyebrow">QUADRO DE SOLICITAÇÕES</p><h2>Entre na sua conta</h2><p>Use o e-mail e a senha cadastrados pelo administrador.</p></div></div>
-        <form method="post" th:action="@{/login}" class="form-body">
-            <p th:if="${param.erro}" class="auth-error" role="alert">E-mail ou senha inválidos.</p>
-            <p th:if="${param.logout}" role="status">Você saiu da sua conta com segurança.</p>
-            <div class="auth-field"><label for="username">E-mail</label><input id="username" name="username" type="email" autocomplete="username" required autofocus maxlength="255"></div>
-            <div class="auth-field"><label for="password">Senha</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
-            <button type="submit" class="btn btn-primary">Entrar</button>
-        </form>
-    </main>
+    <div class="login-content">
+        <main class="panel login-panel">
+            <div class="panel-heading"><div><h2>Entre na sua conta</h2></div></div>
+            <form method="post" th:action="@{/login}" class="form-body">
+                <p th:if="${param.erro}" class="auth-error auth-feedback" role="alert">E-mail ou senha inválidos.</p>
+                <p th:if="${param.logout}" class="auth-success" role="status">Você saiu da sua conta.</p>
+                <p th:if="${param.emailAlterado}" class="auth-success" role="status">E-mail atualizado. Entre novamente com o novo e-mail.</p>
+                <div class="auth-field">
+                    <label for="username">E-mail</label>
+                    <input id="username" name="username" type="email" autocomplete="username" required autofocus maxlength="255" placeholder="seu@email.com">
+                </div>
+                <div class="auth-field">
+                    <label for="password">Senha</label>
+                    <div class="password-field">
+                        <input id="password" name="password" type="password" autocomplete="current-password" required>
+                        <button type="button" class="password-toggle" data-password-toggle="password" aria-controls="password" aria-label="Mostrar senha" aria-pressed="false">
+                            <svg th:replace="~{components/icones :: icone('olho')}"></svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary login-submit">Entrar <svg th:replace="~{components/icones :: icone('seta')}"></svg></button>
+            </form>
+        </main>
+    </div>
 </body>
 </html>

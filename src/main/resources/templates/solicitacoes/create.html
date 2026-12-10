@@ -10,18 +10,12 @@
         <main id="main" class="page" tabindex="-1" layout:fragment="conteudo" th:fragment="formulario">
             <header class="page-heading">
                 <div>
-                    <p class="eyebrow">
-                        QUADRO DE SOLICITAÇÕES
-                    </p>
                     <h1>
                         Nova solicitação
                     </h1>
-                    <p class="page-description">
-                        Descreva sua necessidade. A equipe acompanha o restante.
-                    </p>
                 </div>
                 <a th:href="@{/solicitacoes}" th:hx-get="@{/solicitacoes}" hx-push-url="true" class="btn btn-ghost">
-                    Voltar para solicitações
+                    Voltar
                 </a>
             </header>
             <div class="form-layout">
@@ -29,11 +23,8 @@
                     <div class="panel-heading">
                         <div>
                             <h2>
-                                O que você precisa resolver?
+                                Dados da solicitação
                             </h2>
-                            <p>
-                                Preencha todos os campos para registrar o atendimento.
-                            </p>
                         </div>
                     </div>
                     <form th:hx-post="@{/solicitacoes}" th:object="${solicitacaoCreateRequest}" class="form-body" data-validate="solicitacao">
@@ -53,43 +44,6 @@
                         </div>
                     </form>
                 </section>
-                <aside class="help-card">
-                    <span class="stat-icon blue">
-                        <svg th:replace="~{components/icones :: icone('quadro')}">
-                        </svg>
-                    </span>
-                    <h3>
-                        Conte o que aconteceu
-                    </h3>
-                    <p>
-                        Informe o problema, onde ele acontece e os detalhes que podem ajudar a equipe.
-                    </p>
-                    <div class="help-divider">
-                    </div>
-                    <h4>
-                        Como funciona?
-                    </h4>
-                    <ol class="steps">
-                        <li>
-                            <span>
-                                1
-                            </span>
-                            Registre sua solicitação.
-                        </li>
-                        <li>
-                            <span>
-                                2
-                            </span>
-                            A equipe inicia o atendimento.
-                        </li>
-                        <li>
-                            <span>
-                                3
-                            </span>
-                            Acompanhe pelos comentários.
-                        </li>
-                    </ol>
-                </aside>
             </div>
         </main>
     </body>

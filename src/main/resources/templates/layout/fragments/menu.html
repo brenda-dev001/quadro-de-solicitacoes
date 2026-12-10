@@ -1,51 +1,33 @@
-<nav th:fragment="menu" class="nav-menu" xmlns:th="http://www.thymeleaf.org">
-    <p class="nav-label">
-        PRINCIPAL
-    </p>
+<nav th:fragment="menu" class="nav-menu" xmlns:th="http://www.thymeleaf.org" aria-label="Navegação principal">
+    <p class="nav-label">Atendimento</p>
     <a th:href="@{/}" th:hx-get="@{/}" hx-push-url="true" data-nav="/" class="nav-link">
-        <svg th:replace="~{components/icones :: icone('inicio')}">
-        </svg>
-        <span>
-            Visão geral
-        </span>
+        <svg th:replace="~{components/icones :: icone('inicio')}"></svg>
+        <span>Visão geral</span>
     </a>
     <a th:href="@{/solicitacoes}" th:hx-get="@{/solicitacoes}" hx-push-url="true" data-nav="/solicitacoes" class="nav-link">
-        <svg th:replace="~{components/icones :: icone('quadro')}">
-        </svg>
-        <span>
-            Solicitações
-        </span>
+        <svg th:replace="~{components/icones :: icone('quadro')}"></svg>
+        <span>Solicitações</span>
         <span th:fragment="contadorPendentes" class="nav-counter" th:text="${totalPendentes}" th:attr="hidden=${totalPendentes == 0 ? 'hidden' : null}"
               th:title="${totalPendentes} + ' pendências não vistas'" aria-label="Pendências não vistas"
               th:hx-get="@{/layout/pendentes}" hx-trigger="atualizarPendentes from:body" hx-target="this" hx-swap="outerHTML">0</span>
     </a>
-    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'ADMIN'}" th:href="@{/categorias}" th:hx-get="@{/categorias}" hx-push-url="true" data-nav="/categorias" class="nav-link">
-        <svg th:replace="~{components/icones :: icone('pasta')}">
-        </svg>
-        <span>
-            Categorias
-        </span>
+    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}" th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" data-nav="/solicitacoes/nova" class="nav-link">
+        <svg th:replace="~{components/icones :: icone('mais')}"></svg>
+        <span>Nova solicitação</span>
     </a>
     <a th:href="@{/relatorios}" th:hx-get="@{/relatorios}" hx-push-url="true" data-nav="/relatorios" class="nav-link">
         <svg th:replace="~{components/icones :: icone('pdf')}"></svg>
         <span>Relatórios</span>
     </a>
-    <p class="nav-label nav-label-spaced">
-        ACESSO RÁPIDO
-    </p>
-    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}" th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="nav-link nav-link-small">
-        <svg th:replace="~{components/icones :: icone('mais')}">
-        </svg>
-        <span>
-            Abrir solicitação
-        </span>
-    </a>
-    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'ADMIN'}" th:href="@{/categorias/nova}" th:hx-get="@{/categorias/nova}" hx-push-url="true" class="nav-link nav-link-small">
-        <svg th:replace="~{components/icones :: icone('mais')}">
-        </svg>
-        <span>
-            Cadastrar categoria
-        </span>
-    </a>
-    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'ADMIN'}" th:href="@{/usuarios/novo}" th:hx-get="@{/usuarios/novo}" hx-push-url="true" class="nav-link">Cadastrar usuário</a>
+    <th:block th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'ADMIN'}">
+        <p class="nav-label nav-label-spaced">Administração</p>
+        <a th:href="@{/categorias}" th:hx-get="@{/categorias}" hx-push-url="true" data-nav="/categorias" class="nav-link">
+            <svg th:replace="~{components/icones :: icone('pasta')}"></svg>
+            <span>Categorias</span>
+        </a>
+        <a th:href="@{/usuarios}" th:hx-get="@{/usuarios}" hx-push-url="true" data-nav="/usuarios" class="nav-link">
+            <svg th:replace="~{components/icones :: icone('usuario')}"></svg>
+            <span>Usuários</span>
+        </a>
+    </th:block>
 </nav>

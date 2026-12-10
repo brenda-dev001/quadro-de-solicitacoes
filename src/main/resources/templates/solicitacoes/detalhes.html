@@ -10,15 +10,12 @@
         <main id="main" class="page" tabindex="-1" layout:fragment="conteudo" th:fragment="conteudo">
             <header class="page-heading">
                 <div>
-                    <p class="eyebrow">
-                        QUADRO DE SOLICITAÇÕES
-                    </p>
                     <h1>
                         Detalhes da solicitação
                     </h1>
                 </div>
                 <a th:href="@{/solicitacoes}" th:hx-get="@{/solicitacoes}" hx-push-url="true" class="btn btn-secondary">
-                    Voltar para solicitações
+                    Voltar
                 </a>
             </header>
             <div th:object="${solicitacaoAtendimentoRequest}">

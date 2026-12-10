@@ -1,17 +1,23 @@
 <header th:fragment="header" class="topbar" xmlns:th="http://www.thymeleaf.org">
-    <div class="topbar-title">
-
-        <span class="topbar-dot">
-        </span>
-        Central de atendimento
-    </div>
-    <div class="account-actions">
-    <span th:if="${usuarioLogado != null}" th:text="${usuarioLogado.nome}"></span>
-    <form method="post" th:action="@{/logout}"><button class="btn btn-secondary btn-small" type="submit">Sair</button></form>
-    <a th:if="${usuarioLogado != null and usuarioLogado.papel.name() == 'FUNCIONARIO'}" th:href="@{/solicitacoes/nova}" th:hx-get="@{/solicitacoes/nova}" hx-push-url="true" class="btn btn-primary btn-small">
-        <svg th:replace="~{components/icones :: icone('mais')}">
-        </svg>
-        Nova solicitação
-    </a>
+    <div th:if="${usuarioLogado != null}" class="account-dropdown">
+        <button type="button" id="conta-trigger" class="account-avatar account-trigger" popovertarget="conta-menu"
+                aria-label="Abrir menu da conta" aria-controls="conta-menu" aria-expanded="false" title="Minha conta" data-account-trigger>
+            <span aria-hidden="true" th:text="${#strings.toUpperCase(#strings.substring(usuarioLogado.nome, 0, 1))}"></span>
+        </button>
+        <div id="conta-menu" popover="auto" class="account-menu" data-account-menu>
+            <div class="account-menu-heading">
+                <span class="account-name" th:text="${usuarioLogado.nome}"></span>
+                <span class="account-email" th:text="${usuarioLogado.email}"></span>
+                <span class="account-role" th:text="${usuarioLogado.papel.name() == 'ADMIN' ? 'Administrador' : (usuarioLogado.papel.name() == 'TECNICO' ? 'Técnico' : 'Funcionário')}"></span>
+            </div>
+            <nav class="account-menu-options" aria-label="Opções da conta">
+                <form method="post" th:action="@{/logout}" hx-boost="false">
+                    <button type="submit" class="account-menu-item account-menu-logout" data-account-option>
+                        <svg th:replace="~{components/icones :: icone('sair')}"></svg>
+                        Sair da conta
+                    </button>
+                </form>
+            </nav>
+        </div>
     </div>
 </header>

@@ -14,14 +14,7 @@
     <div th:replace="~{layout/fragments/menu :: menu}">
     </div>
     <div class="sidebar-bottom">
-        <span class="workspace-icon">
-            Q
-        </span>
-        <div>
-            Organize. Acompanhe. Resolva.
-            <small>
-                Seu espaço de trabalho
-            </small>
-        </div>
+        <span class="workspace-icon"><svg th:replace="~{components/icones :: icone('quadro')}"></svg></span>
+        <span>Quadro de Solicitações<small>Central de atendimento</small></span>
     </div>
 </aside>
