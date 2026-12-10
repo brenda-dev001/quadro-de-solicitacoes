@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org" layout:decorate="~{layout/layoutpadrao}">
+<head><meta charset="UTF-8"><title>Categoria</title></head>
+<body>
+<main id="main" class="page" tabindex="-1" layout:fragment="conteudo" th:fragment="conteudo">
+    <header class="page-heading">
+        <h1>Categoria</h1>
+        <a th:href="@{/categorias}" th:hx-get="@{/categorias}" hx-push-url="true" class="btn btn-ghost">Voltar</a>
+    </header>
+    <div class="form-layout">
+        <section th:fragment="painel" class="panel record-sheet" data-record-details>
+            <div class="record-sheet-heading">
+                <span class="record-sheet-avatar" aria-hidden="true"><svg th:replace="~{components/icones :: icone('pasta')}"></svg></span>
+                <div>
+                    <h2 id="categoria-titulo" th:text="${categoria.nome}"></h2>
+                    <span class="record-sheet-role">Categoria de atendimento</span>
+                </div>
+                <button th:if="${dialogo}" type="button" class="record-dialog-close" data-close-record aria-label="Fechar detalhes da categoria" autofocus>
+                    <svg th:replace="~{components/icones :: icone('fechar')}"></svg>
+                </button>
+            </div>
+            <dl class="record-sheet-info">
+                <div><dt>Código</dt><dd th:text="'#' + ${categoria.id}"></dd></div>
+                <div><dt>Descrição</dt><dd class="record-sheet-description" th:text="${categoria.descricao}"></dd></div>
+            </dl>
+            <div class="record-sheet-actions">
+                <a th:href="@{/categorias/{id}/editar(id=${categoria.id})}" th:hx-get="@{/categorias/{id}/editar(id=${categoria.id})}"
+                   hx-target="#main" hx-swap="outerHTML" hx-push-url="true" class="btn btn-primary">
+                    <svg th:replace="~{components/icones :: icone('editar')}"></svg>Alterar
+                </a>
+                <button type="button" th:hx-delete="@{/categorias/{id}(id=${categoria.id})}" hx-target="#main" hx-swap="outerHTML"
+                        th:hx-confirm="${'Excluir a categoria ' + categoria.nome + '? Ela deixará de aparecer em novos pedidos. O histórico será preservado.'}" class="btn btn-danger">
+                    <svg th:replace="~{components/icones :: icone('excluir')}"></svg>Excluir
+                </button>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

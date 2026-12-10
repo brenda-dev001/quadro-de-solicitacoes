@@ -52,6 +52,12 @@ public class CategoriaService {
         return toUpdateRequest(categoria);
     }
 
+    public CategoriaResponse buscarDados(Long id) {
+        Categoria categoria = categoriaRepository.findByIdAndStatus(id, Status.ATIVO)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Categoria não encontrada"));
+        return toResponse(categoria);
+    }
+
     public List<CategoriaResponse> buscarPeloNome(String nome) {
         return categoriaRepository.findByNomeContainingIgnoreCaseAndStatusOrderByNomeAsc(nome, Status.ATIVO).stream()
             .map(this::toResponse)

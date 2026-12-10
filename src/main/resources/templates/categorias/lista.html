@@ -10,15 +10,9 @@
         <main id="main" class="page" tabindex="-1" layout:fragment="conteudo" th:fragment="conteudo">
             <header class="page-heading">
                 <div>
-                    <p class="eyebrow">
-                        QUADRO DE SOLICITAÇÕES
-                    </p>
                     <h1>
                         Categorias
                     </h1>
-                    <p class="page-description">
-                        Organize os tipos de atendimento da sua equipe.
-                    </p>
                 </div>
                 <a th:href="@{/categorias/nova}" th:hx-get="@{/categorias/nova}" hx-push-url="true" class="btn btn-primary">
                     <svg th:replace="~{components/icones :: icone('mais')}">
@@ -34,9 +28,6 @@
                             </svg>
                             Filtrar categorias
                         </h2>
-                        <p>
-                            Use um ou mais campos para encontrar o que precisa.
-                        </p>
                     </div>
                 </div>
                 <form th:hx-get="@{/categorias}" th:object="${categoriaSearchRequest}" class="filter-body" data-validate="pesquisa">
@@ -81,7 +72,7 @@
                         </svg>
                     </span>
                     <h3 th:text="${pesquisaRealizada ? 'Nenhuma categoria encontrada' : 'Nenhuma categoria cadastrada'}"></h3>
-                    <p th:text="${pesquisaRealizada ? 'Tente ajustar os filtros para encontrar o que procura.' : 'Cadastre uma categoria para começar. Os registros aparecerão aqui.'}"></p>
+                    <p th:text="${pesquisaRealizada ? 'Ajuste os filtros para tentar novamente.' : 'Adicione a primeira categoria de atendimento.'}"></p>
                     <a th:href="@{/categorias/nova}" th:hx-get="@{/categorias/nova}" hx-push-url="true" class="btn btn-secondary">
                         Cadastrar categoria
                     </a>
@@ -97,32 +88,22 @@
                                 <th>
                                     Descrição
                                 </th>
-                                <th class="align-right">
-                                    Ações
-                                </th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr th:each="categoria : ${pagina.conteudo}">
+                            <tr th:each="categoria : ${pagina.conteudo}" class="record-row" data-record-row>
                                 <td>
                                     <span class="record-code" th:text="'#' + ${categoria.id}">
                                     </span>
                                 </td>
                                 <td>
-                                    <span class="cell-title" th:text="${categoria.nome}">
-                                    </span>
+                                    <a th:href="@{/categorias/{id}(id=${categoria.id})}" th:hx-get="@{/categorias/{id}(id=${categoria.id})}"
+                                       hx-target="#categoria-painel" hx-swap="innerHTML" class="cell-title record-row-link" aria-haspopup="dialog" aria-controls="categoria-dialog">
+                                        <span th:text="${categoria.nome}"></span>
+                                        <svg th:replace="~{components/icones :: icone('seta')}"></svg>
+                                    </a>
                                 </td>
                                 <td class="cell-description" th:text="${categoria.descricao}">
-                                </td>
-                                <td>
-                                    <div class="row-actions">
-                                        <a th:href="@{/categorias/{id}/editar(id=${categoria.id})}" th:hx-get="@{/categorias/{id}/editar(id=${categoria.id})}" hx-push-url="true" class="text-link">
-                                            Alterar
-                                        </a>
-                                        <button type="button" th:hx-delete="@{/categorias/{id}(id=${categoria.id})}" th:hx-confirm="${'Você vai remover a categoria ' + categoria.nome + '!'}" class="text-danger">
-                                            Remover
-                                        </button>
-                                    </div>
                                 </td>
                             </tr>
                         </tbody>
@@ -133,6 +114,9 @@
                     </div>
                 </div>
             </section>
+            <dialog id="categoria-dialog" class="record-dialog" data-record-dialog aria-labelledby="categoria-titulo">
+                <div id="categoria-painel"></div>
+            </dialog>
         </main>
     </body>
 </html>

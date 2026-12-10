@@ -99,6 +99,13 @@ public class CategoriaController {
         return htmxRequest.isHtmxRequest() ? "categorias/lista :: conteudo" : "categorias/lista";
     }
 
+    @GetMapping("/{id}")
+    public String detalhes(@PathVariable Long id, Model model, HtmxRequest request) {
+        model.addAttribute("categoria", categoriaService.buscarDados(id));
+        model.addAttribute("dialogo", request.isHtmxRequest());
+        return request.isHtmxRequest() ? "categorias/detalhes :: painel" : "categorias/detalhes";
+    }
+
     @GetMapping("/{id}/editar")
     public String abrirEditar(@PathVariable("id") Long id, Model model,
             HtmxRequest htmxRequest) {
