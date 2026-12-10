@@ -89,7 +89,7 @@ public class SolicitacaoController {
                 && ("true".equals(request.getParameter("pesquisa")) || !form.isEmpty());
         model.addAttribute("pesquisaRealizada", pesquisaRealizada);
         model.addAttribute("pesquisaInvalida", resultado.hasErrors());
-        if (pesquisaRealizada && pagina.isEmpty()) model.addAttribute("notificacaoSA2", new NotificacaoSweetAlert2(
+        if (pesquisaRealizada && "true".equals(request.getParameter("pesquisa")) && pagina.isEmpty()) model.addAttribute("notificacaoSA2", new NotificacaoSweetAlert2(
                 "A busca não encontrou solicitações", TipoNotificacaoSweetAlert2.INFO, 4000));
         return htmxRequest.isHtmxRequest() ? "solicitacoes/lista :: conteudo" : "solicitacoes/lista";
     }
