@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org" layout:decorate="~{layout/layoutpadrao}">
+<head><meta charset="UTF-8"><title>Editar usuário</title></head>
+<body>
+<main id="main" class="page" tabindex="-1" layout:fragment="conteudo" th:fragment="formulario">
+    <header class="page-heading">
+        <div><h1>Editar usuário</h1></div>
+        <a th:href="@{/usuarios}" th:hx-get="@{/usuarios}" hx-push-url="true" class="btn btn-ghost">Voltar</a>
+    </header>
+    <div class="form-layout">
+        <section class="panel">
+            <div class="panel-heading"><h2>Dados do usuário</h2></div>
+            <form th:hx-put="@{/usuarios/{id}(id=${id})}" th:object="${usuarioUpdateRequest}" class="form-body" data-validate="usuario">
+                <div class="auth-field">
+                    <label for="nome">Nome</label>
+                    <input th:field="*{nome}" required maxlength="255" autocomplete="name">
+                    <p class="auth-error" th:errors="*{nome}"></p>
+                </div>
+                <div class="auth-field">
+                    <label for="email">E-mail</label>
+                    <input type="email" th:field="*{email}" required maxlength="255" autocomplete="email">
+                    <p class="auth-error" th:errors="*{email}"></p>
+                </div>
+                <div class="form-actions">
+                    <a th:href="@{/usuarios}" th:hx-get="@{/usuarios}" hx-push-url="true" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Salvar alterações</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+</body>
+</html>

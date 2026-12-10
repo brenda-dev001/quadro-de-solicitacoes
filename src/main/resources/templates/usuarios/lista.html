@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org" layout:decorate="~{layout/layoutpadrao}">
+<head><meta charset="UTF-8"><title>Usuários</title></head>
+<body>
+<main id="main" class="page" tabindex="-1" layout:fragment="conteudo" th:fragment="conteudo">
+    <header class="page-heading">
+        <div><h1>Usuários</h1></div>
+        <a th:href="@{/usuarios/novo}" th:hx-get="@{/usuarios/novo}" hx-push-url="true" class="btn btn-primary">
+            <svg th:replace="~{components/icones :: icone('mais')}"></svg>
+            Novo usuário
+        </a>
+    </header>
+    <p th:if="${usuarioAtualizado}" class="auth-success" role="status">Usuário atualizado com sucesso!</p>
+    <p th:if="${usuarioExcluido}" class="auth-success" role="status">Usuário excluído com sucesso!</p>
+    <p th:if="${erroUsuario}" class="alert-error" role="alert" th:text="${erroUsuario}"></p>
+    <section class="panel filter-panel">
+        <div class="panel-heading">
+            <h2><svg th:replace="~{components/icones :: icone('busca')}"></svg>Filtrar usuários</h2>
+        </div>
+        <form method="get" th:action="@{/usuarios}" th:hx-get="@{/usuarios}" hx-push-url="true" class="filter-body">
+            <div class="filter-grid">
+                <div class="filter-field filter-description">
+                    <label for="nome" class="block">Nome</label>
+                    <input id="nome" name="nome" th:value="${nome}" placeholder="Buscar pelo nome" maxlength="255">
+                </div>
+                <div class="filter-field filter-description">
+                    <label for="papel" class="block">Perfil de acesso</label>
+                    <select id="papel" name="papel">
+                        <option value="">Todos os perfis</option>
+                        <option th:each="papel : ${papeis}" th:value="${papel}" th:selected="${papel == papelSelecionado}"
+                                th:text="${papel.name() == 'ADMIN' ? 'Administrador' : (papel.name() == 'TECNICO' ? 'Técnico' : 'Funcionário')}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <a th:href="@{/usuarios}" th:hx-get="@{/usuarios}" hx-push-url="true" class="btn btn-ghost">Limpar filtros</a>
+                <button type="submit" class="btn btn-primary"><svg th:replace="~{components/icones :: icone('busca')}"></svg>Pesquisar</button>
+            </div>
+        </form>
+    </section>
+    <section class="panel results-panel">
+        <div class="panel-heading">
+            <div><h2>Usuários cadastrados</h2><p th:text="${pagina.totalElementos} + ' registro(s)'"></p></div>
+            <span class="count-label" th:if="${not pagina.vazia}" th:text="'Página ' + (${pagina.atual} + 1) + ' de ' + ${pagina.numeroPaginas}"></span>
+        </div>
+        <div th:if="${pagina.vazia}" class="empty-state">
+            <span class="empty-icon"><svg th:replace="~{components/icones :: icone('usuario')}"></svg></span>
+            <h3>Nenhum usuário encontrado</h3>
+            <p th:if="${pesquisaRealizada}">Ajuste os filtros para tentar novamente.</p>
+        </div>
+        <div th:if="${not pagina.vazia}" class="table-scroll">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th:block th:replace="~{components/paginacao :: coluna(${pagina}, 'id', 'Código', '')}"></th:block>
+                    <th:block th:replace="~{components/paginacao :: coluna(${pagina}, 'nome', 'Nome', '')}"></th:block>
+                    <th:block th:replace="~{components/paginacao :: coluna(${pagina}, 'email', 'E-mail', '')}"></th:block>
+                    <th:block th:replace="~{components/paginacao :: coluna(${pagina}, 'papel', 'Perfil de acesso', '')}"></th:block>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="usuario : ${pagina.conteudo}" class="record-row" data-record-row>
+                    <td><span class="record-code" th:text="'#' + ${usuario.id}"></span></td>
+                    <td>
+                        <a th:href="@{/usuarios/{id}(id=${usuario.id})}" th:hx-get="@{/usuarios/{id}(id=${usuario.id})}"
+                           hx-target="#usuario-painel" hx-swap="innerHTML" class="cell-title record-row-link" aria-haspopup="dialog" aria-controls="usuario-dialog">
+                            <span th:text="${usuario.nome}"></span>
+                            <svg th:replace="~{components/icones :: icone('seta')}"></svg>
+                        </a>
+                    </td>
+                    <td class="cell-description" th:text="${usuario.email}"></td>
+                    <td><span class="status-badge" th:text="${usuario.papel.name() == 'ADMIN' ? 'Administrador' : (usuario.papel.name() == 'TECNICO' ? 'Técnico' : 'Funcionário')}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-container" th:if="${not pagina.vazia}">
+            <div th:replace="~{components/paginacao :: paginacao(${pagina})}"></div>
+        </div>
+    </section>
+    <dialog id="usuario-dialog" class="record-dialog" data-record-dialog aria-labelledby="usuario-titulo">
+        <div id="usuario-painel"></div>
+    </dialog>
+</main>
+</body>
+</html>

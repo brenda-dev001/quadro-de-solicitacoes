@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org" layout:decorate="~{layout/layoutpadrao}">
+<head><meta charset="UTF-8"><title>Usuário</title></head>
+<body>
+<main id="main" class="page" tabindex="-1" layout:fragment="conteudo" th:fragment="conteudo">
+    <header class="page-heading">
+        <h1>Usuário</h1>
+        <a th:href="@{/usuarios}" th:hx-get="@{/usuarios}" hx-push-url="true" class="btn btn-ghost">Voltar</a>
+    </header>
+    <div class="form-layout">
+        <section th:fragment="painel" class="panel record-sheet" data-record-details>
+            <div class="record-sheet-heading">
+                <span class="record-sheet-avatar" aria-hidden="true" th:text="${#strings.toUpperCase(#strings.substring(usuario.nome, 0, 1))}"></span>
+                <div>
+                    <h2 id="usuario-titulo" th:text="${usuario.nome}"></h2>
+                    <span class="record-sheet-role" th:text="${usuario.papel.name() == 'ADMIN' ? 'Administrador' : (usuario.papel.name() == 'TECNICO' ? 'Técnico' : 'Funcionário')}"></span>
+                </div>
+                <button th:if="${dialogo}" type="button" class="record-dialog-close" data-close-record aria-label="Fechar detalhes do usuário" autofocus>
+                    <svg th:replace="~{components/icones :: icone('fechar')}"></svg>
+                </button>
+            </div>
+            <dl class="record-sheet-info">
+                <div><dt>Código</dt><dd th:text="'#' + ${usuario.id}"></dd></div>
+                <div><dt>E-mail</dt><dd th:text="${usuario.email}"></dd></div>
+            </dl>
+            <div class="record-sheet-actions">
+                <a th:href="@{/usuarios/{id}/editar(id=${usuario.id})}" th:hx-get="@{/usuarios/{id}/editar(id=${usuario.id})}"
+                   hx-target="#main" hx-swap="outerHTML" hx-push-url="true" class="btn btn-primary">
+                    <svg th:replace="~{components/icones :: icone('editar')}"></svg>Alterar
+                </a>
+                <button type="button" th:hx-delete="@{/usuarios/{id}(id=${usuario.id})}" hx-target="#main" hx-swap="outerHTML"
+                        th:hx-confirm="${'Excluir o usuário ' + usuario.nome + '? Esta ação não pode ser desfeita.'}"
+                        th:disabled="${motivoBloqueio != null}" class="btn btn-danger" th:attr="aria-describedby=${motivoBloqueio != null ? 'usuario-exclusao-motivo' : null}">
+                    <svg th:replace="~{components/icones :: icone('excluir')}"></svg>Excluir
+                </button>
+            </div>
+            <p th:if="${motivoBloqueio}" id="usuario-exclusao-motivo" class="record-exclusion-hint" th:text="${motivoBloqueio}"></p>
+        </section>
+    </div>
+</main>
+</body>
+</html>

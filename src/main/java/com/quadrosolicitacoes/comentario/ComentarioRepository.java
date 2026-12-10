@@ -8,4 +8,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface ComentarioRepository extends JpaRepository<Comentario, Long> {
     @EntityGraph(attributePaths = "autor")
     Page<Comentario> findBySolicitacaoId(Long solicitacaoId, Pageable pageable);
+    boolean existsByAutorId(Long autorId);
 }

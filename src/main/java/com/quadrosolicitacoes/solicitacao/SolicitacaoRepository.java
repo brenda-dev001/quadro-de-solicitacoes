@@ -9,4 +9,5 @@ public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long>,
     long countByStatusAndSolicitanteIdAndPendenciaVistaSolicitanteFalse(StatusSolicitacao status, Long solicitanteId);
     long countByStatusAndTecnicoResponsavelIdAndPendenciaVistaTecnicoFalse(StatusSolicitacao status, Long tecnicoId);
     long countByStatus(StatusSolicitacao status);
+    boolean existsBySolicitanteIdOrTecnicoResponsavelId(Long solicitanteId, Long tecnicoId);
 }
