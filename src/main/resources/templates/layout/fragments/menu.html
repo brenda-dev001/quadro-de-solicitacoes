@@ -26,6 +26,10 @@
             Categorias
         </span>
     </a>
+    <a th:href="@{/relatorios}" th:hx-get="@{/relatorios}" hx-push-url="true" data-nav="/relatorios" class="nav-link">
+        <svg th:replace="~{components/icones :: icone('pdf')}"></svg>
+        <span>Relatórios</span>
+    </a>
     <p class="nav-label nav-label-spaced">
         ACESSO RÁPIDO
     </p>

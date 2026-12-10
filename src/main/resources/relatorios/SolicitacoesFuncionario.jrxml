@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="SolicitacoesFuncionario" language="java" pageWidth="595" pageHeight="842" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="35" bottomMargin="30" whenNoDataType="AllSectionsNoDetail">
+    <property name="net.sf.jasperreports.export.pdf.metadata.title" value="Solicitações por funcionário"/>
+    <style name="Padrao" default="true" fontName="DejaVu Sans" fontSize="10.0" forecolor="#243248"/>
+    <parameter name="FUNCIONARIO_ID" class="java.lang.Long"/>
+    <parameter name="FUNCIONARIO_NOME" class="java.lang.String"/>
+    <parameter name="FUNCIONARIO_EMAIL" class="java.lang.String"/>
+    <parameter name="SUBREPORT_DIR" class="java.lang.String"/>
+    <query language="sql"><![CDATA[
+        SELECT s.id, s.descricao, s.data_criacao, c.nome AS categoria,
+               COALESCE(t.nome, 'Não atribuído') AS tecnico,
+               CASE s.status
+                   WHEN 'ABERTA' THEN 'Aberta'
+                   WHEN 'EM_ANDAMENTO' THEN 'Em andamento'
+                   WHEN 'PENDENTE' THEN 'Pendente'
+                   WHEN 'RECUSADA' THEN 'Recusada'
+                   WHEN 'CONCLUIDA' THEN 'Concluída'
+                   WHEN 'CANCELADA' THEN 'Cancelada'
+                   ELSE s.status
+               END AS situacao
+        FROM tb_solicitacao s
+        LEFT JOIN tb_categorias c ON c.id = s.categoria_id
+        LEFT JOIN tb_usuarios t ON t.id = s.tecnico_id
+        WHERE s.solicitante_id = $P{FUNCIONARIO_ID}
+        ORDER BY s.data_criacao DESC, s.id DESC
+    ]]></query>
+    <field name="id" class="java.lang.Long"/>
+    <field name="descricao" class="java.lang.String"/>
+    <field name="data_criacao" class="java.sql.Timestamp"/>
+    <field name="categoria" class="java.lang.String"/>
+    <field name="tecnico" class="java.lang.String"/>
+    <field name="situacao" class="java.lang.String"/>
+    <title height="135" splitType="Stretch">
+        <element kind="staticText" x="0" y="0" width="515" height="18" fontSize="9.0" bold="true" forecolor="#2665D8">
+            <text><![CDATA[QUADRO DE SOLICITAÇÕES]]></text>
+        </element>
+        <element kind="staticText" x="0" y="23" width="515" height="32" fontSize="22.0" bold="true">
+            <text><![CDATA[Solicitações por funcionário]]></text>
+        </element>
+        <element kind="textField" x="0" y="63" width="515" height="20" fontSize="12.0" bold="true" textAdjust="StretchHeight">
+            <expression><![CDATA[$P{FUNCIONARIO_NOME}]]></expression>
+        </element>
+        <element kind="textField" positionType="Float" x="0" y="86" width="515" height="16" forecolor="#63738A" textAdjust="StretchHeight">
+            <expression><![CDATA[$P{FUNCIONARIO_EMAIL}]]></expression>
+        </element>
+        <element kind="textField" positionType="Float" x="0" y="110" width="515" height="16" fontSize="8.0" forecolor="#63738A">
+            <expression><![CDATA["Gerado em " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", $P{REPORT_LOCALE}).format(new java.util.Date())]]></expression>
+        </element>
+    </title>
+    <detail>
+        <band height="176" splitType="Stretch">
+            <element kind="rectangle" x="0" y="6" width="515" height="28" backcolor="#EDF3FC" mode="Opaque">
+                <pen lineWidth="0.0"/>
+            </element>
+            <element kind="textField" x="10" y="12" width="245" height="18" bold="true">
+                <expression><![CDATA["Solicitação #" + $F{id} + "  |  " + $F{situacao}]]></expression>
+            </element>
+            <element kind="textField" x="265" y="12" width="240" height="18" hTextAlign="Right" fontSize="9.0" pattern="dd/MM/yyyy HH:mm">
+                <expression><![CDATA[$F{data_criacao}]]></expression>
+            </element>
+            <element kind="textField" x="10" y="43" width="495" height="18" textAdjust="StretchHeight">
+                <expression><![CDATA["Categoria: " + ($F{categoria} == null ? "Não informada" : $F{categoria})]]></expression>
+            </element>
+            <element kind="textField" positionType="Float" x="10" y="65" width="495" height="18" textAdjust="StretchHeight">
+                <expression><![CDATA["Técnico: " + $F{tecnico}]]></expression>
+            </element>
+            <element kind="textField" positionType="Float" x="10" y="90" width="495" height="32" textAdjust="StretchHeight" blankWhenNull="true">
+                <expression><![CDATA[$F{descricao}]]></expression>
+            </element>
+            <element kind="staticText" positionType="Float" x="10" y="132" width="495" height="18" bold="true" forecolor="#2665D8" fontSize="9.0">
+                <text><![CDATA[HISTÓRICO DE COMENTÁRIOS]]></text>
+            </element>
+            <element kind="subreport" positionType="Float" x="10" y="154" width="495" height="16">
+                <connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+                <expression><![CDATA[(($P{SUBREPORT_DIR} != null) ? $P{SUBREPORT_DIR} + "ComentariosSolicitacao.jasper" : "ComentariosSolicitacao.jasper")]]></expression>
+                <parameter name="SOLICITACAO_ID"><expression><![CDATA[$F{id}]]></expression></parameter>
+            </element>
+        </band>
+    </detail>
+    <pageFooter height="27">
+        <element kind="line" x="0" y="5" width="515" height="1" forecolor="#DCE4EF"/>
+        <element kind="staticText" x="0" y="12" width="350" height="14" fontSize="8.0" forecolor="#63738A">
+            <text><![CDATA[Quadro de Solicitações · Histórico de atendimento]]></text>
+        </element>
+        <element kind="textField" x="355" y="12" width="160" height="14" hTextAlign="Right" fontSize="8.0" forecolor="#63738A">
+            <expression><![CDATA["Página " + $V{PAGE_NUMBER}]]></expression>
+        </element>
+    </pageFooter>
+    <summary height="38">
+        <element kind="textField" x="10" y="14" width="495" height="20" bold="true">
+            <expression><![CDATA[$V{REPORT_COUNT} == 0 ? "Nenhuma solicitação encontrada para este funcionário." : "Total de solicitações: " + $V{REPORT_COUNT}]]></expression>
+        </element>
+    </summary>
+</jasperReport>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org" layout:decorate="~{layout/layoutpadrao}">
+<head><meta charset="UTF-8"><title>Relatórios</title></head>
+<body>
+<main id="main" class="page" layout:fragment="conteudo" th:fragment="conteudo" tabindex="-1">
+    <header class="page-heading">
+        <div>
+            <p class="eyebrow">QUADRO DE SOLICITAÇÕES</p>
+            <h1>Relatórios</h1>
+            <p class="page-description">Exporte as solicitações e o histórico de atendimento em um só PDF.</p>
+        </div>
+    </header>
+    <div class="form-layout">
+        <section class="panel">
+            <div class="panel-heading">
+                <div><h2>Solicitações por funcionário</h2><p>O relatório inclui todas as situações e os comentários de cada pedido.</p></div>
+            </div>
+            <form method="get" th:action="@{/relatorios/solicitacoes}" hx-boost="false" class="form-body">
+                <div class="auth-field" th:if="${usuarioLogado.papel.name() != 'FUNCIONARIO'}">
+                    <label for="funcionarioId">Funcionário</label>
+                    <select id="funcionarioId" name="funcionarioId" required th:disabled="${#lists.isEmpty(funcionarios)}">
+                        <option value="">Selecione um funcionário</option>
+                        <option th:each="funcionario : ${funcionarios}" th:value="${funcionario.id}" th:text="${funcionario.nome}"></option>
+                    </select>
+                </div>
+                <div class="auth-field" th:if="${usuarioLogado.papel.name() == 'FUNCIONARIO'}">
+                    <label>Funcionário</label>
+                    <p th:text="${usuarioLogado.nome}"></p>
+                    <input type="hidden" name="funcionarioId" th:value="${usuarioLogado.id}">
+                </div>
+                <p th:if="${#lists.isEmpty(funcionarios)}" class="closed-message">Nenhum funcionário cadastrado.</p>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" th:disabled="${#lists.isEmpty(funcionarios)}">
+                        <svg th:replace="~{components/icones :: icone('pdf')}"></svg>
+                        Baixar PDF
+                    </button>
+                </div>
+            </form>
+        </section>
+        <aside class="help-card">
+            <h3>O que aparece no relatório</h3>
+            <p>Dados do funcionário e solicitações da mais recente para a mais antiga.</p>
+            <p>Descrição, categoria, situação, data de abertura e técnico responsável.</p>
+            <p>Comentários em ordem de envio, com autor e data, para acompanhar a conversa completa.</p>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

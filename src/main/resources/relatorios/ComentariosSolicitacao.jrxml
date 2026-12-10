@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="ComentariosSolicitacao" language="java" pageWidth="495" pageHeight="842" columnWidth="495" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" whenNoDataType="NoDataSection">
+    <style name="Padrao" default="true" fontName="DejaVu Sans" fontSize="9.0" forecolor="#243248"/>
+    <parameter name="SOLICITACAO_ID" class="java.lang.Long"/>
+    <query language="sql"><![CDATA[
+        SELECT c.conteudo, c.data_criacao, COALESCE(u.nome, 'Autor não informado') AS autor
+        FROM tb_comentarios c
+        LEFT JOIN tb_usuarios u ON u.id = c.autor_id
+        WHERE c.solicitacao_id = $P{SOLICITACAO_ID}
+        ORDER BY c.data_criacao ASC, c.id ASC
+    ]]></query>
+    <field name="conteudo" class="java.lang.String"/>
+    <field name="data_criacao" class="java.sql.Timestamp"/>
+    <field name="autor" class="java.lang.String"/>
+    <detail>
+        <band height="58" splitType="Stretch">
+            <element kind="textField" x="0" y="3" width="320" height="16" bold="true" textAdjust="StretchHeight">
+                <expression><![CDATA[$F{autor}]]></expression>
+            </element>
+            <element kind="textField" x="325" y="3" width="170" height="16" hTextAlign="Right" forecolor="#63738A" fontSize="8.0" pattern="dd/MM/yyyy HH:mm">
+                <expression><![CDATA[$F{data_criacao}]]></expression>
+            </element>
+            <element kind="textField" positionType="Float" x="0" y="23" width="495" height="27" textAdjust="StretchHeight" blankWhenNull="true">
+                <expression><![CDATA[$F{conteudo}]]></expression>
+            </element>
+            <element kind="line" positionType="Float" x="0" y="54" width="495" height="1" forecolor="#E8EDF4"/>
+        </band>
+    </detail>
+    <noData height="25">
+        <element kind="staticText" x="0" y="2" width="495" height="18" italic="true" forecolor="#63738A">
+            <text><![CDATA[Nenhum comentário nesta solicitação.]]></text>
+        </element>
+    </noData>
+</jasperReport>
