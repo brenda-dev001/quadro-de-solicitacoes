@@ -58,7 +58,7 @@ class AppVacinacao {
     static init() {
         console.log("[DEBUG] init chamado");
         this.lerCsrfDoHTML();
-        // this.atualizarComponentes(); // Removido pois o htmx.onLoad chamará para o document inicial
+        this.atualizarComponentes();
         this.registrarListenersGlobais();
     }
 
