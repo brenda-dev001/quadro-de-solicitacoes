@@ -529,8 +529,8 @@ class AppVacinacao {
             text: mensagem,
             icon: "warning",
             showCancelButton: true,
-            cancelButtonText: AppVacinacao.CONFIG.texto.cancelar,
-            confirmButtonText: AppVacinacao.CONFIG.texto.remover,
+            cancelButtonText: e.target.dataset.cancelButton || AppVacinacao.CONFIG.texto.cancelar,
+            confirmButtonText: e.target.dataset.confirmButton || AppVacinacao.CONFIG.texto.remover,
             confirmButtonColor: "#3085d6",
         }).then((result) => {
             if (result.isConfirmed) {
